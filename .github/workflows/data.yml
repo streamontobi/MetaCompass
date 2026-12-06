@@ -21,6 +21,7 @@ jobs:
       BLIZZARD_CLIENT_SECRET: ${{ secrets.BLIZZARD_CLIENT_SECRET }}
       WCL_CLIENT_ID: ${{ secrets.WCL_CLIENT_ID }}
       WCL_CLIENT_SECRET: ${{ secrets.WCL_CLIENT_SECRET }}
+      RIO_API_KEY: ${{ secrets.RIO_API_KEY }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
