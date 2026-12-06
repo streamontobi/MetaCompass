@@ -55,7 +55,7 @@ jobs:
       - name: Daten erzeugen
         timeout-minutes: 45
         
-        run: python3 tools/build_data.py --region eu --wcl-zone "${{ vars.WCL_ZONE || 'auto' }}"
+        run: python3 tools/build_data.py --region eu --cache-hours 20 --wcl-zone "${{ vars.WCL_ZONE || 'auto' }}"
 
       - name: Cache speichern
         if: always() && vars.RUNNER != 'self-hosted'
