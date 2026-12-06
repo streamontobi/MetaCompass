@@ -1,0 +1,7 @@
+package-as: MetaCompass
+
+ignore:
+  - tools
+  - README.md
+  - VERSION
+  - Data/specs.json
