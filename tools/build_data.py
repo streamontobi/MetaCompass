@@ -963,6 +963,7 @@ class Profiles:
     def __init__(self, blizz, region):
         self.blizz, self.region, self.mem = blizz, region, {}
         self.reasons = collections.Counter()
+        self.counted = set()  # jeden Spieler pro Bericht nur einmal zählen
 
     def get(self, key, spec_id):
         k = (key, spec_id)
@@ -990,17 +991,20 @@ class Profiles:
                 except requests.RequestException as e:
                     res, why = None, f"Netzwerkfehler ({type(e).__name__})"
             self.mem[k] = res
-            self.reasons["ok" if res else why] += 1
+            if (k, spec_id) not in self.counted:
+                self.counted.add((k, spec_id))
+                self.reasons["ok" if res else why] += 1
         return self.mem[k]
 
     def many(self, keys, spec_id):
         with ThreadPoolExecutor(10) as ex:  # Blizzard-Limiter (25/s) begrenzt weiterhin
             return list(ex.map(lambda k: self.get(k, spec_id), keys))
 
-    def report(self, label):
-        if self.reasons:
+    def report(self, label=None):
+        if self.reasons and label:
             log(f"    Blizzard-Profile {label}: " + ", ".join(f"{k}: {v}" for k, v in self.reasons.most_common()))
         self.reasons.clear()
+        self.counted.clear()
 
 
 # Raid: Ausrüstung beim Kill je Spieler (aus der Warcraft-Logs-Rangliste), Schlüssel = (Region, Realm, Name)
@@ -1533,6 +1537,7 @@ def build_raid_pool(specs, prof, myth_players, hc_players, on_spec=None):
         if not pool:
             continue
         st, rows = stats_block(prof, sid, pool, use_kill=True)
+        prof.report()  # Zähler leeren (Pool-Profile sind schon bei Mythisch/HC gezählt)
         if not st:
             continue
         # wie viele der verwendeten Profile aus Mythisch stammen
