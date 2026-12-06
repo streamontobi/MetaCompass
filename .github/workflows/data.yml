@@ -53,7 +53,7 @@ jobs:
 
       - name: Daten erzeugen
         timeout-minutes: 45
-        continue-on-error: true
+        
         run: python3 tools/build_data.py --region eu --wcl-zone "${{ vars.WCL_ZONE || 'auto' }}"
 
       - name: Cache speichern
