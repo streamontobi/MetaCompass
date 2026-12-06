@@ -1,0 +1,22 @@
+## Interface: 120007, 120107
+## Title: MetaCompass
+## Notes: Meta stat targets & talent builds from the top 100 players per spec, plus target-based upgrade arrows.
+## Notes-deDE: Meta-Zielwerte und Talentbuilds der Top 100 pro Spec, dazu zielwertbasierte Upgrade-Pfeile.
+## Author: streamontobi
+## Version: @project-version@
+## SavedVariables: MetaCompassDB
+## OptionalDeps: Baganator
+## IconTexture: Interface\Icons\INV_Misc_Coin_17
+## X-License: All Rights Reserved
+## X-Curse-Project-ID: 000000
+
+Data\Specs.lua
+Locale.lua
+Core.lua
+UI.lua
+Options.lua
+Score.lua
+Tooltip.lua
+Icons.lua
+StatPanel.lua
+Talents.lua
