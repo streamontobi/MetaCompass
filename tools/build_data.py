@@ -1317,6 +1317,8 @@ def lua(v, ind=0):
 # Datenformat des Skripts: bei neuen Feldern hochzählen -> betroffene Specs werden beim nächsten Lauf
 # automatisch neu berechnet (kein --force nötig)
 DATA_FORMAT = 7
+# M+-Stand: wird diese Zahl erhöht, läuft M+ beim nächsten Lauf sofort (statt erst nach 20 Std.)
+MPLUS_REV = 2
 
 
 def fingerprint(*parts):
@@ -1640,13 +1642,14 @@ def main():
 
     if "auto" in parts:
         # M+ einmal am Tag reicht; Raid läuft in jedem Lauf weiter (Klasse für Klasse)
-        last = (STORE.get_json("keep|mplus_at", 1e12) or {}).get("t", 0)
-        parts = {"raid"} | ({"mplus"} if time.time() - last > 20 * 3600 else set())
+        last = STORE.get_json("keep|mplus_at", 1e12) or {}
+        due = time.time() - last.get("t", 0) > 20 * 3600 or last.get("rev") != MPLUS_REV
+        parts = {"raid"} | ({"mplus"} if due else set())
     log(f"{len(specs)} Specs, diesmal: {', '.join(sorted(parts))}" + (" (automatisch)" if AUTOMATIC else ""))
     if "mplus" in parts:
         log("Mythic+ ...")
         build_mplus(a, specs, prof, season, dungeons, on_spec=saver("mplus"), unchanged=checker("mplus"))
-        STORE.put_json("keep|mplus_at", {"t": time.time()})  # im Cache, damit specs.json nur bei echten Änderungen wechselt
+        STORE.put_json("keep|mplus_at", {"t": time.time(), "rev": MPLUS_REV})  # im Cache, damit specs.json nur bei echten Änderungen wechselt
         write_outputs(state, a.out, a.state)
 
     if "raid" not in parts:
