@@ -43,6 +43,8 @@ TOP_N = 100  # Top-Spieler je Spec für Werte, Gear-Check und Talente (per --top
 MIN_SCORE_PCT = 0.85  # M+: nur Spieler ab 85 % der Bestwertung des Specs (per --min-score einstellbar)
 MIN_SAMPLE = 20       # ... aber immer mindestens so viele Spieler
 UA = {"User-Agent": "MetaCompass-DataBuilder/1.0 (WoW addon by streamontobi)"}
+RIO_KEY = os.environ.get("RIO_API_KEY", "").strip()  # optional: höheres Raider.IO-Limit
+
 session = requests.Session()
 session.headers.update(UA)
 CACHE_TTL = 12 * 3600    # Ranglisten - per --cache-hours einstellbar
@@ -232,6 +234,9 @@ def cached_get(url, params=None, headers=None, limiter=None, ttl=None, as_text=F
     ttl = CACHE_TTL if ttl is None else ttl
     key = re.sub(r"[^A-Za-z0-9]+", "_", url + json.dumps(params or {}, sort_keys=True))[-180:]
     raw = STORE.get(key, ttl) if store else None
+    if RIO_KEY and "raider.io" in url:
+        # API-Schlüssel erst NACH dem Cache-Schlüssel anhängen - er landet so nie im Cache
+        params = {**(params or {}), "access_key": RIO_KEY}
     if raw is not None:
         return raw if as_text else json.loads(raw)
     for attempt in range(5):
@@ -985,7 +990,7 @@ class Profiles:
         return self.mem[k]
 
     def many(self, keys, spec_id):
-        with ThreadPoolExecutor(4) as ex:
+        with ThreadPoolExecutor(10) as ex:  # Blizzard-Limiter (25/s) begrenzt weiterhin
             return list(ex.map(lambda k: self.get(k, spec_id), keys))
 
     def report(self, label):
@@ -1317,7 +1322,9 @@ def fingerprint(*parts):
 
 
 def build_mplus(a, specs, prof, season, dungeons, on_spec=None, unchanged=None):
-    limiter = RateLimiter(4)
+    limiter = RateLimiter(10 if RIO_KEY else 4)  # mit API-Schlüssel erlaubt Raider.IO deutlich mehr
+    if RIO_KEY:
+        log("Raider.IO mit API-Schlüssel (schneller)")
     per = {d["slug"]: rio_collect(season, specs, d["slug"], a.rio_dungeon_pages, limiter) for d in dungeons}
     out = {}
     for s in specs:
