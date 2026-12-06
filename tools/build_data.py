@@ -978,6 +978,10 @@ class Profiles:
             hit = STORE.get_json(fk, PROFILE_TTL)
             if hit is not None:
                 res, why = hit.get("res"), hit.get("why")
+                # JSON kennt keine Tupel: Verzauberung (id, Rezept, Name) wieder als Tupel
+                for g in (res or {}).get("gear") or []:
+                    if isinstance(g.get("ench"), list):
+                        g["ench"] = tuple(g["ench"])
             else:
                 try:
                     res, why = self.blizz.character(reg or self.region, realm, name, spec_id)
