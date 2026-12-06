@@ -234,7 +234,7 @@ def cached_get(url, params=None, headers=None, limiter=None, ttl=None, as_text=F
     ttl = CACHE_TTL if ttl is None else ttl
     key = re.sub(r"[^A-Za-z0-9]+", "_", url + json.dumps(params or {}, sort_keys=True))[-180:]
     raw = STORE.get(key, ttl) if store else None
-    if RIO_KEY and "raider.io" in url:
+    if RIO_KEY and "raider.io/api/v1/" in url:  # nur die offizielle API kennt den Schlüssel
         # API-Schlüssel erst NACH dem Cache-Schlüssel anhängen - er landet so nie im Cache
         params = {**(params or {}), "access_key": RIO_KEY}
     if raw is not None:
@@ -1336,6 +1336,10 @@ def build_mplus(a, specs, prof, season, dungeons, on_spec=None, unchanged=None):
         details_left = a.rio_details_max  # Budget je Spec, damit späte Specs nicht leer ausgehen
         ranked = rio_spec_ranking(season, s, limiter)
         log(f"  Raider.IO Rangliste {s['spec']}: {len(ranked)} Spieler (ohne CN)")
+        if not ranked:
+            # Rangliste nicht abrufbar (Fehler/Störung): alten Stand behalten statt mit halben Daten zu überschreiben
+            log(f"  M+  {s['class']:>13} {s['spec']:<14} Rangliste fehlt - alter Stand bleibt")
+            continue
         fp = fingerprint([k for k, _, _ in ranked[:TOP_N * 2]],
                          *[[k for k, _ in per[d["slug"]].get(sid, [])] for d in dungeons])
         if unchanged and unchanged(sid, fp):
