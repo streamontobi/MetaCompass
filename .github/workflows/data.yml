@@ -1,0 +1,79 @@
+name: Daten (stündlich)
+
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: metacompass
+  cancel-in-progress: false
+
+jobs:
+  data:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 55
+    env:
+      BLIZZARD_CLIENT_ID: ${{ secrets.BLIZZARD_CLIENT_ID }}
+      BLIZZARD_CLIENT_SECRET: ${{ secrets.BLIZZARD_CLIENT_SECRET }}
+      WCL_CLIENT_ID: ${{ secrets.WCL_CLIENT_ID }}
+      WCL_CLIENT_SECRET: ${{ secrets.WCL_CLIENT_SECRET }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache-Ort
+        run: echo "METACOMPASS_CACHE=${RUNNER_WORKSPACE}/cache" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-python@v5
+        if: vars.RUNNER != 'self-hosted'
+        with:
+          python-version: "3.12"
+
+      - name: Python-Pakete
+        run: python3 -m pip install --quiet requests || python3 -m pip install --quiet --break-system-packages requests
+
+      - name: Cache laden
+        if: vars.RUNNER != 'self-hosted'
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.workspace }}/cache
+          key: metacompass-db-${{ github.run_id }}
+          restore-keys: metacompass-db-
+
+      - name: Startbestand holen (nur beim ersten Mal)
+        run: |
+          mkdir -p "$METACOMPASS_CACHE"
+          if [ ! -f "$METACOMPASS_CACHE/metacompass.db" ]; then
+            gh release download cache-seed -p metacompass.db -D "$METACOMPASS_CACHE" || echo "Kein Startbestand - beginne leer."
+          fi
+
+      - name: Daten erzeugen
+        timeout-minutes: 45
+        continue-on-error: true
+        run: python3 tools/build_data.py --region eu --wcl-zone "${{ vars.WCL_ZONE || 'auto' }}"
+
+      - name: Cache speichern
+        if: always() && vars.RUNNER != 'self-hosted'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.workspace }}/cache
+          key: metacompass-db-${{ github.run_id }}
+
+      - name: Neue Daten committen
+        if: always()
+        run: |
+          git add -N Data/Specs.lua Data/specs.json 2>/dev/null || true
+          if git diff --quiet -I '^  generated = ' -- Data/Specs.lua && git diff --quiet -- Data/specs.json; then
+            echo "Keine neuen Daten."
+            exit 0
+          fi
+          git config user.name "metacompass-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Data/Specs.lua Data/specs.json
+          git commit -m "Daten $(date -u +'%F %H:%M')"
+          git pull --rebase --quiet origin "${GITHUB_REF_NAME}" || true
+          git push origin HEAD:"${GITHUB_REF_NAME}"
