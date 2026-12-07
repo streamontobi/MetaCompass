@@ -2,7 +2,7 @@ name: Release (täglich)
 
 on:
   schedule:
-    - cron: "37 5 * * *"
+        - cron: "17 4 * * *"
   workflow_dispatch:
   push:
     tags: ["v*"]
