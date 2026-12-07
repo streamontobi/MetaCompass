@@ -1,21 +1,25 @@
-name: Daten (stündlich)
+name: Daten
 
+# Alle 6 Stunden ein langer Lauf (bis ~5,5 Std.): wartet selbst auf das Warcraft-Logs-Limit und
+# arbeitet so lange Klasse für Klasse weiter - unabhängig davon, wie pünktlich GitHub Zeitpläne startet.
+# Einmal am Tag ist zusätzlich M+ dabei. Neue Daten werden committet, das Release macht release.yml.
 on:
   schedule:
-         - cron: "7,27,47 * * * *"
+    - cron: "7 0,6,12,18 * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: metacompass
+  group: metacompass-data
   cancel-in-progress: false
 
 jobs:
   data:
+    # Repository-Variable RUNNER = self-hosted -> eigener Server (empfohlen bei privatem Repo)
     runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
-    timeout-minutes: 55
+    timeout-minutes: 350
     env:
       BLIZZARD_CLIENT_ID: ${{ secrets.BLIZZARD_CLIENT_ID }}
       BLIZZARD_CLIENT_SECRET: ${{ secrets.BLIZZARD_CLIENT_SECRET }}
@@ -23,9 +27,11 @@ jobs:
       WCL_CLIENT_SECRET: ${{ secrets.WCL_CLIENT_SECRET }}
       RIO_API_KEY: ${{ secrets.RIO_API_KEY }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      METACOMPASS_WAIT: "1"   # am WCL-Limit warten statt aufhören
     steps:
       - uses: actions/checkout@v4
 
+      # Cache außerhalb des Checkouts - bleibt auf dem eigenen Server zwischen den Läufen liegen
       - name: Cache-Ort
         run: echo "METACOMPASS_CACHE=${RUNNER_WORKSPACE}/cache" >> "$GITHUB_ENV"
 
@@ -37,6 +43,7 @@ jobs:
       - name: Python-Pakete
         run: python3 -m pip install --quiet requests || python3 -m pip install --quiet --break-system-packages requests
 
+      # GitHub-Server: Cache zwischen den Läufen über den Actions-Cache (eigener Server: liegt einfach auf der Platte)
       - name: Cache laden
         if: vars.RUNNER != 'self-hosted'
         uses: actions/cache/restore@v4
@@ -45,6 +52,7 @@ jobs:
           key: metacompass-db-${{ github.run_id }}
           restore-keys: metacompass-db-
 
+      # Allererster Lauf: Startbestand aus dem Release "cache-seed" (die vom PC hochgeladene metacompass.db)
       - name: Startbestand holen (nur beim ersten Mal)
         run: |
           mkdir -p "$METACOMPASS_CACHE"
@@ -53,8 +61,7 @@ jobs:
           fi
 
       - name: Daten erzeugen
-        timeout-minutes: 45
-        
+        timeout-minutes: 330
         run: python3 tools/build_data.py --region eu --cache-hours 20 --wcl-zone "${{ vars.WCL_ZONE || 'auto' }}"
 
       - name: Cache speichern
@@ -67,6 +74,7 @@ jobs:
       - name: Neue Daten committen
         if: always()
         run: |
+          # neue Dateien sichtbar machen; nur das Erzeugungsdatum geändert zählt nicht
           git add -N Data/Specs.lua Data/specs.json 2>/dev/null || true
           if git diff --quiet -I '^  generated = ' -- Data/Specs.lua && git diff --quiet -- Data/specs.json; then
             echo "Keine neuen Daten."
