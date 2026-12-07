@@ -12,7 +12,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: metacompass-data
+  group: metacompass-data-2
   cancel-in-progress: false
 
 jobs:
