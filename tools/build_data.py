@@ -592,6 +592,15 @@ class LimitReached(Exception):
 
 # Automatischer Lauf (GitHub Actions): bei WCL-Limit nicht warten, sondern aufhören -
 # der nächste stündliche Lauf macht an derselben Stelle weiter
+# Höchstlaufzeit (Minuten): danach sauber aufhören statt vom Workflow abgebrochen zu werden
+START = time.time()
+MAX_MINUTES = float(os.environ.get("METACOMPASS_MAX_MINUTES", "0") or 0)
+
+
+def out_of_time(extra=0):
+    return MAX_MINUTES > 0 and (time.time() - START + extra) > MAX_MINUTES * 60
+
+
 AUTOMATIC = bool(os.environ.get("GITHUB_ACTIONS") or os.environ.get("METACOMPASS_AUTO")) \
     and not os.environ.get("METACOMPASS_WAIT")  # METACOMPASS_WAIT=1: auch automatisch am Limit warten
 
@@ -649,7 +658,7 @@ class WCL:
 
         def wait(reason):
             nonlocal waited
-            if AUTOMATIC:
+            if AUTOMATIC or out_of_time(60):
                 raise LimitReached(reason)
             if waited == 0:
                 log(f"  WCL {reason} - warte, bis Warcraft Logs wieder antwortet (max. ~1 Std.) ...")
@@ -1688,6 +1697,9 @@ def main():
             if not todo:
                 sys.exit(f"Unbekannte Klasse '{a.raid_class}'. Möglich: {', '.join(classes)}")
         for cls in todo:
+            if out_of_time():
+                log(f"Laufzeit erreicht - {cls} folgt im nächsten Lauf")
+                break
             cs = [s for s in specs if s["class"] == cls]
             log(f"Raid: {cls} ({classes.index(cls) + 1}/{len(classes)})")
             myth_players, hc_players = {}, {}
@@ -1698,7 +1710,8 @@ def main():
                            unchanged=checker("raid", "heroic"), players_out=hc_players)
             except LimitReached:
                 wcl.save_kills()
-                log(f"  WCL-Limit erreicht - {cls} wird im nächsten Lauf fortgesetzt (Fertiges ist gespeichert)")
+                log(f"  {'Laufzeit' if out_of_time(60) else 'WCL-Limit'} erreicht - {cls} wird im nächsten Lauf "
+                    f"fortgesetzt (Fertiges ist gespeichert)")
                 break
             build_raid_pool(cs, prof, myth_players, hc_players, on_spec=saver("raid", "pool"))
             if auto:
