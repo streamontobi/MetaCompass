@@ -20,7 +20,16 @@
 ## X-Curse-Project-ID: 1859105
 
 Data\Specs.lua
-Locale.lua
+Locales\enUS.lua
+Locales\deDE.lua
+Locales\frFR.lua
+Locales\esES.lua
+Locales\itIT.lua
+Locales\ptBR.lua
+Locales\ruRU.lua
+Locales\koKR.lua
+Locales\zhCN.lua
+Locales\zhTW.lua
 Core.lua
 UI.lua
 Options.lua

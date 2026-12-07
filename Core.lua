@@ -113,7 +113,7 @@ SlashCmdList.METACOMPASS = function(msg)
         ns:Fire("CONFIG_CHANGED")
     elseif cmd == "status" then
         local P = "|cff33ff99MetaCompass|r "
-        print(P .. "Daten vom " .. ((MetaCompassData and MetaCompassData.generated) or "?"))
+        print(P .. L.ST_DATA:format((MetaCompassData and MetaCompassData.generated) or "?"))
         local classID = select(3, UnitClass("player"))
         for i = 1, GetNumSpecializationsForClassID(classID) do
             local id, name = GetSpecializationInfoForClassID(classID, i)
@@ -121,13 +121,13 @@ SlashCmdList.METACOMPASS = function(msg)
             local m = d and d.mplus and d.mplus.all
             local r = d and ns.PickRaid(d.raid)
             r = r and r.all
-            print(("  %s (%d): M+ %s, Raid %s, Tooltip %s"):format(name, id,
-                m and ("n=" .. (m.n or 0)) or "|cffff5050keine Daten|r",
-                r and ("n=" .. (r.n or 0)) or "|cffff5050keine Daten|r",
-                (id == ns.specID or ns.db.tooltipSpecs["s" .. id]) and "an" or "aus"))
+            print(("  %s (%d): M+ %s, %s %s, Tooltip %s"):format(name, id,
+                m and ("n=" .. (m.n or 0)) or ("|cffff5050" .. L.ST_NODATA .. "|r"), L.RAID,
+                r and ("n=" .. (r.n or 0)) or ("|cffff5050" .. L.ST_NODATA .. "|r"),
+                (id == ns.specID or ns.db.tooltipSpecs["s" .. id]) and L.ST_ON or L.ST_OFF))
         end
-        print("  Baganator: " .. (not C_AddOns.IsAddOnLoaded("Baganator") and "nicht geladen"
-            or (ns.baganator and "|cff42fd02Ecken-Widget registriert|r" or "|cffff5050Registrierung fehlgeschlagen|r")))
+        print("  Baganator: " .. (not C_AddOns.IsAddOnLoaded("Baganator") and L.ST_BAG_NONE
+            or (ns.baganator and ("|cff42fd02" .. L.ST_BAG_OK .. "|r") or ("|cffff5050" .. L.ST_BAG_FAIL .. "|r"))))
     elseif cmd == "options" and ns.settingsCategory then
         Settings.OpenToCategory(ns.settingsCategory:GetID())
     else
