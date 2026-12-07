@@ -17,7 +17,7 @@
 ## OptionalDeps: Baganator
 ## IconTexture: Interface\Icons\INV_Misc_Coin_17
 ## X-License: All Rights Reserved
-## X-Curse-Project-ID: 000000
+## X-Curse-Project-ID: 1859105
 
 Data\Specs.lua
 Locale.lua
