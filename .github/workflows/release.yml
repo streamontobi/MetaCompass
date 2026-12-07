@@ -34,6 +34,9 @@ jobs:
             echo "go=false" >> "$GITHUB_OUTPUT"
           else
             TAG="v$(cat VERSION)-$(date -u +%Y%m%d)"
+            # zweiter Release am selben Tag (z. B. von Hand): -2, -3 ... anhängen
+            N=2; BASE="$TAG"
+            while git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; do TAG="$BASE-$N"; N=$((N+1)); done
             git tag "$TAG" && git push origin "$TAG"
             echo "go=true" >> "$GITHUB_OUTPUT"
           fi
@@ -43,3 +46,4 @@ jobs:
         uses: BigWigsMods/packager@v2
         env:
           CF_API_KEY: ${{ secrets.CF_API_KEY }}
+          GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}   # das fertige Zip zusätzlich unter "Releases" auf GitHub
