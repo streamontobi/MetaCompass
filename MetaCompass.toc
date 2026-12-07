@@ -2,6 +2,15 @@
 ## Title: MetaCompass
 ## Notes: Meta stat targets & talent builds from the top 100 players per spec, plus target-based upgrade arrows.
 ## Notes-deDE: Meta-Zielwerte und Talentbuilds der Top 100 pro Spec, dazu zielwertbasierte Upgrade-Pfeile.
+## Notes-frFR: Objectifs de stats et builds méta du top 100 par spé, plus flèches d'amélioration basées sur ces objectifs.
+## Notes-esES: Objetivos de atributos y builds meta del top 100 por especialización, con flechas de mejora basadas en ellos.
+## Notes-esMX: Objetivos de atributos y builds meta del top 100 por especialización, con flechas de mejora basadas en ellos.
+## Notes-itIT: Obiettivi di statistiche e build meta dei top 100 per specializzazione, con frecce di miglioramento basate su di essi.
+## Notes-ptBR: Metas de atributos e builds meta do top 100 por especialização, com setas de melhoria baseadas nelas.
+## Notes-ruRU: Мета-цели характеристик и билды топ-100 каждой специализации, плюс стрелки улучшений по этим целям.
+## Notes-koKR: 전문화별 상위 100명의 메타 목표 능력치와 빌드, 그리고 목표 기반 업그레이드 화살표.
+## Notes-zhCN: 每个专精前100名的主流目标属性与天赋，以及基于目标的装备提升箭头。
+## Notes-zhTW: 每個專精前100名的主流目標屬性與天賦，以及基於目標的裝備提升箭頭。
 ## Author: streamontobi
 ## Version: @project-version@
 ## SavedVariables: MetaCompassDB

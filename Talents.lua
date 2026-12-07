@@ -272,6 +272,36 @@ end
 local function Mode() return viewMode or ns:GetMode() end
 local function RaidDiff() return viewDiff or ns:GetRaidDiff() end
 
+-- Bossnamen in der Sprache des Spiels: Warcraft-Logs-Boss-ID = Encounter-ID des Spiels,
+-- der Name kommt aus dem Dungeonkompendium (einmal aufgebaut, dann gemerkt)
+local bossNames
+local function BossName(b)
+    if not bossNames and EJ_GetNumTiers and EJ_SelectTier and EJ_GetInstanceByIndex and not InCombatLockdown() then
+        local found = {}
+        local prev = EJ_GetCurrentTier and EJ_GetCurrentTier()
+        pcall(function()
+            EJ_SelectTier(EJ_GetNumTiers())
+            local i = 1
+            while true do
+                local inst = EJ_GetInstanceByIndex(i, true)
+                if not inst then break end
+                EJ_SelectInstance(inst)
+                local j = 1
+                while true do
+                    local name, _, _, _, _, _, encounterID = EJ_GetEncounterInfoByIndex(j, inst)
+                    if not name then break end
+                    if encounterID then found[encounterID] = name end
+                    j = j + 1
+                end
+                i = i + 1
+            end
+        end)
+        if prev then pcall(EJ_SelectTier, prev) end
+        if next(found) then bossNames = found end
+    end
+    return (bossNames and bossNames[b.id]) or b.name
+end
+
 local function DungeonName(d)
     local name = C_ChallengeMode and C_ChallengeMode.GetMapUIInfo and C_ChallengeMode.GetMapUIInfo(d.id)
     return name or d.name
@@ -298,7 +328,7 @@ local function Selected()
     if sel ~= "all" then
         for _, b in ipairs((Mode() == "raid" and md.bosses) or md.dungeons or {}) do
             if b.id == sel then
-                return b, Mode() == "raid" and b.name or DungeonName(b), md
+                return b, Mode() == "raid" and BossName(b) or DungeonName(b), md
             end
         end
     end
@@ -340,7 +370,7 @@ local function SetupDropdown(dd)
         end
         if Mode() == "raid" then
             radio(L.ALL_BOSSES, "all")
-            for _, b in ipairs(md.bosses or {}) do radio(b.name, b.id) end
+            for _, b in ipairs(md.bosses or {}) do radio(BossName(b), b.id) end
         else
             radio(L.ALL_DUNGEONS, "all")
             for _, d in ipairs(md.dungeons or {}) do radio(DungeonName(d), d.id) end

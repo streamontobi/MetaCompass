@@ -87,6 +87,30 @@ local function ItemProps(link)
     return c
 end
 
+-- Verzauberung in der Sprache des Spiels: über die Schriftrolle, sonst aus dem Tooltip eines
+-- Items mit genau dieser Verzauberung ("Verzaubert: ..."). Englischer Name nur als letzte Rückfallebene.
+local enchCache = {}
+local function EnchantName(ench, itemID)
+    if ench.item and ench.item > 0 and C_Item.GetItemInfo(ench.item) then return ItemText(ench.item) end
+    if enchCache[ench.id] then return enchCache[ench.id] end
+    if itemID and C_TooltipInfo and C_Item.GetItemInfo(itemID) then
+        local data = C_TooltipInfo.GetHyperlink(("item:%d:%d"):format(itemID, ench.id))
+        local enchType = Enum.TooltipDataLineType and Enum.TooltipDataLineType.ItemEnchantmentPermanent
+        local prefix = ENCHANTED_TOOLTIP_LINE and (ENCHANTED_TOOLTIP_LINE:gsub("%%s", ""))
+        for _, line in ipairs(data and data.lines or {}) do
+            local t = line.leftText
+            if type(t) == "string" and ((enchType and line.type == enchType)
+                or (prefix and prefix ~= "" and t:find(prefix, 1, true) == 1)) then
+                if prefix and prefix ~= "" and t:find(prefix, 1, true) == 1 then t = t:sub(#prefix + 1) end
+                enchCache[ench.id] = t
+                return t
+            end
+        end
+    end
+    if ench.item and ench.item > 0 then C_Item.RequestLoadItemDataByID(ench.item) end
+    return ench.name or L.ENCHANT_ID:format(ench.id)
+end
+
 -- Item-ID und Verzauberungs-ID aus einem Item-Link
 local function LinkInfo(link)
     if not link then return nil end
@@ -578,7 +602,7 @@ local function UpdateGear(data)
                         end
                     end
                     if ench then
-                        local name = (ench.item and ench.item > 0) and ItemText(ench.item) or ench.name or L.ENCHANT_ID:format(ench.id)
+                        local name = EnchantName(ench, it.id)
                         GameTooltip:AddLine(" ")
                         GameTooltip:AddDoubleLine(L.META_ENCHANT .. " " .. name, Pct(ench.s), 1, 1, 1)
                         GameTooltip:AddLine(enchBad and (ORANGE .. L.ENCHANT_DIFFERS .. "|r") or (GREEN .. L.ENCHANT_OK .. "|r"))
