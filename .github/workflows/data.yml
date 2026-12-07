@@ -27,7 +27,8 @@ jobs:
       WCL_CLIENT_SECRET: ${{ secrets.WCL_CLIENT_SECRET }}
       RIO_API_KEY: ${{ secrets.RIO_API_KEY }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      METACOMPASS_WAIT: "1"   # am WCL-Limit warten statt aufhören
+      METACOMPASS_WAIT: "1"           # am WCL-Limit warten statt aufhören
+      METACOMPASS_MAX_MINUTES: "315"  # danach sauber beenden (vor dem Zeitlimit des Schritts)
     steps:
       - uses: actions/checkout@v4
 
