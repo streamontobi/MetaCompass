@@ -2,7 +2,7 @@ name: Daten (stündlich)
 
 on:
   schedule:
-    - cron: "23 * * * *"
+         - cron: "7,27,47 * * * *"
   workflow_dispatch:
 
 permissions:
