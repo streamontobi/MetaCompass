@@ -592,7 +592,8 @@ class LimitReached(Exception):
 
 # Automatischer Lauf (GitHub Actions): bei WCL-Limit nicht warten, sondern aufhören -
 # der nächste stündliche Lauf macht an derselben Stelle weiter
-AUTOMATIC = bool(os.environ.get("GITHUB_ACTIONS") or os.environ.get("METACOMPASS_AUTO"))
+AUTOMATIC = bool(os.environ.get("GITHUB_ACTIONS") or os.environ.get("METACOMPASS_AUTO")) \
+    and not os.environ.get("METACOMPASS_WAIT")  # METACOMPASS_WAIT=1: auch automatisch am Limit warten
 
 
 class WCL:
