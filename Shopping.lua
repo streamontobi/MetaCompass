@@ -27,7 +27,11 @@ local function SlotName(slot) return _G[SLOT_NAME[slot] or ""] or ("#" .. slot) 
 local W, ROW_H, MAX_ROWS = 250, 20, 16
 local GREY = "|cffa0a0a0"
 local frame, rows
-local pending -- Itemdaten fehlten noch: nach ITEMS_LOADED erneut
+local pending  -- Itemdaten fehlten noch: nach ITEMS_LOADED erneut
+-- Die Liste wird nur neu berechnet, wenn sich etwas ändert (Ausrüstung, Daten, Modus) - NICHT bei jedem
+-- nachgeladenen Item. Beim Blättern im Auktionshaus lädt das Spiel ständig Itemdaten nach.
+local cache, dirty, retries, retryQueued = nil, true, 0, false
+local MAX_RETRIES = 5
 
 -- Hilfen ------------------------------------------------------------------------------------------
 -- im Auktionshaus kaufbar = ungebunden, beim Anlegen oder bei Benutzung gebunden
@@ -307,8 +311,13 @@ local function Update()
 
     local d = ns:GetTargetData(mode)
     local data = d and d.all
-    pending = false
-    local list = data and Build(data) or {}
+    if dirty or not cache then
+        pending = false
+        cache = data and Build(data) or {}
+        dirty = false
+        retries = pending and (retries + 1) or 0
+    end
+    local list = cache
     local n = math.min(#list, MAX_ROWS)
     for i, f in ipairs(rows) do
         local e = list[i]
@@ -341,19 +350,32 @@ ev:RegisterEvent("AUCTION_HOUSE_CLOSED")
 ev:SetScript("OnEvent", function(_, event)
     if event == "AUCTION_HOUSE_SHOW" then
         if not frame and AuctionHouseFrame then CreateUI() end
-        Update()
+        dirty, retries = true, 0
+        C_Timer.After(0.3, Update) -- erst das Auktionshaus aufbauen lassen
     elseif frame then
         frame:Hide()
     end
 end)
 
-local function Refresh() if frame and frame:IsShown() then Update() end end
+local function Refresh()
+    dirty = true
+    if frame and frame:IsShown() then Update() end
+end
 ns:On("GEAR_CHANGED", Refresh)
 ns:On("DATA_CHANGED", Refresh)
 ns:On("CONFIG_CHANGED", function()
+    dirty = true
     if AuctionHouseFrame and AuctionHouseFrame:IsShown() then
         if not frame then CreateUI() end
         Update()
     end
 end)
-ns:On("ITEMS_LOADED", function() if pending then Refresh() end end)
+-- fehlende Itemdaten: höchstens alle 2 Sek. und nur ein paar Mal neu rechnen
+ns:On("ITEMS_LOADED", function()
+    if not (pending and frame and frame:IsShown()) or retryQueued or retries >= MAX_RETRIES then return end
+    retryQueued = true
+    C_Timer.After(2, function()
+        retryQueued = false
+        Refresh()
+    end)
+end)

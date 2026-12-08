@@ -264,6 +264,15 @@ local function CreateWindow()
     eb:SetFontObject(ChatFontNormal)
     eb:SetWidth(540)
     eb:SetScript("OnEscapePressed", function() win:Hide() end)
+    -- Strg+C: kopieren lassen, dann Fenster zu und Bestätigung im Chat
+    eb:SetScript("OnKeyDown", function(_, key)
+        if key == "C" and IsControlKeyDown() then
+            C_Timer.After(0.1, function()
+                win:Hide()
+                print("|cff33ff99MetaCompass|r " .. L.SIMC_COPIED)
+            end)
+        end
+    end)
     -- nur zum Kopieren: Änderungen von Hand werden zurückgesetzt
     eb:SetScript("OnTextChanged", function(self, user)
         if user and win.text then
@@ -274,8 +283,16 @@ local function CreateWindow()
     eb:SetScript("OnEditFocusGained", function(self) self:HighlightText() end)
     scroll:SetScrollChild(eb)
     win.eb = eb
+    -- Klick irgendwo in den Textbereich: alles wieder markieren
+    local function selectAll()
+        eb:SetFocus()
+        eb:HighlightText()
+    end
+    scroll:EnableMouse(true)
+    scroll:SetScript("OnMouseDown", selectAll)
+    eb:SetScript("OnMouseUp", selectAll)
 
-    win.hint = win:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    win.hint = win:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     win.hint:SetPoint("BOTTOMLEFT", 12, 14)
     win.hint:SetPoint("RIGHT", -12, 0)
     win.hint:SetJustifyH("LEFT")
@@ -286,7 +303,7 @@ local function CreateWindow()
         self.eb:SetText(text)
         self.eb:HighlightText()
         self.eb:SetFocus()
-        local hint = L.SIMC_HINT
+        local hint = "|cffffd100" .. L.SIMC_HINT .. "|r"
         if notes[1] then hint = hint .. "  " .. table.concat(notes, "  ") end
         self.hint:SetText(hint)
     end
