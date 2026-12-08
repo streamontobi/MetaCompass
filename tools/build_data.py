@@ -1793,23 +1793,16 @@ def _write(path, text):
 
 
 def write_outputs(state, lua_path, json_path):
-    """Data/specs.json (Zwischenstand), Data/Specs.lua (nur Kopf) und je Klasse ein eigenes
-    Load-on-Demand-Addon Classes/MetaCompass_<KLASSE>/ - im Spiel wird nur die eigene Klasse geladen."""
+    """Data/specs.json (Zwischenstand), Data/Specs.lua (nur Kopf) und je Klasse eine Datei
+    Classes/<KLASSE>.lua im Haupt-Addon. Jede Klassen-Datei bricht bei fremden Klassen in der ersten
+    Zeile ab - im Speicher landet so nur die eigene Klasse, alles bleibt in EINEM Addon-Ordner."""
     state["generated"] = dt.date.today().isoformat()
     _write(json_path, json.dumps(state, ensure_ascii=False, separators=(",", ":")))
     root = Path(lua_path).resolve().parent.parent
     head = {"generated": state["generated"], "top": TOP_N, "season": state.get("season", ""),
             "raid": state.get("raid", ""), "specs": {}}
-    _write(lua_path, HEADER + "-- Die Spec-Daten liegen je Klasse in Classes/MetaCompass_<KLASSE>/Data.lua\n"
+    _write(lua_path, HEADER + "-- Die Spec-Daten liegen je Klasse in Classes/<KLASSE>.lua\n"
            + "MetaCompassData = " + lua(head) + "\n")
-    # Interface-Version wie im Haupt-Addon
-    iface = "120007"
-    try:
-        m = re.search(r"^## Interface:\s*(.+)$", (root / "MetaCompass.toc").read_text("utf-8"), re.M)
-        if m:
-            iface = m.group(1).strip()
-    except OSError:
-        pass
     by_class = collections.defaultdict(dict)
     for sid, v in state["specs"].items():
         tok = CLASS_OF.get(int(sid))
@@ -1817,25 +1810,19 @@ def write_outputs(state, lua_path, json_path):
             by_class[tok][int(sid)] = v
         else:
             log(f"  Spec {sid}: Klasse unbekannt - nicht geschrieben")
+    classes = root / "Classes"
+    # alte Form (eigene Addon-Ordner Classes/MetaCompass_<KLASSE>/) aufräumen
+    for old in classes.glob("MetaCompass_*"):
+        if old.is_dir():
+            for f in old.iterdir():
+                f.unlink()
+            old.rmdir()
     for tok, specs in sorted(by_class.items()):
-        name = f"MetaCompass_{tok}"
-        folder = root / "Classes" / name
-        title = CLASS_NAME.get(tok, tok.title())
-        _write(folder / f"{name}.toc",
-               f"## Interface: {iface}\n"
-               f"## Title: MetaCompass - {title}\n"
-               f"## Notes: Data for MetaCompass. Loaded automatically, only for this class.\n"
-               f"## Notes-deDE: Daten für MetaCompass. Wird automatisch geladen, nur für diese Klasse.\n"
-               f"## Author: streamontobi\n"
-               f"## Version: @project-version@\n"
-               f"## Group: MetaCompass\n"
-               f"## Dependencies: MetaCompass\n"
-               f"## LoadOnDemand: 1\n"
-               f"## X-License: All Rights Reserved\n"
-               f"\nData.lua\n")
         body = "".join(f"S[{sid}] = {lua(specs[sid])}\n" for sid in sorted(specs))
-        _write(folder / "Data.lua", HEADER + "local S = MetaCompassData and MetaCompassData.specs\n"
-               "if not S then return end\n" + body)
+        _write(classes / f"{tok}.lua", HEADER
+               + f"if select(2, UnitClass(\"player\")) ~= \"{tok}\" then return end -- nur die eigene Klasse laden\n"
+               + "local S = MetaCompassData and MetaCompassData.specs\n"
+               + "if not S then return end\n" + body)
 
 
 if __name__ == "__main__":

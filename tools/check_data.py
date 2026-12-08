@@ -48,14 +48,13 @@ def main():
         problems.append(f"weniger Specs mit M+-Daten ({m_old} -> {m_new})")
     if r_new < r_old:
         problems.append(f"weniger Specs mit Raid-Daten ({r_old} -> {r_new})")
-    # jede Klasse braucht ihr Daten-Addon
+    # jede Klasse braucht ihre Datei Classes/<KLASSE>.lua
     root = new_path.resolve().parent.parent
     sys.path.insert(0, str(root / "tools"))
     try:
         from build_data import CLASS_OF
         for tok in sorted({CLASS_OF.get(int(s)) for s in (new.get("specs") or {})} - {None}):
-            d = root / "Classes" / f"MetaCompass_{tok}"
-            for f in (d / "Data.lua", d / f"MetaCompass_{tok}.toc"):
+            for f in (root / "Classes" / f"{tok}.lua",):
                 if not f.exists() or f.stat().st_size < 50:
                     problems.append(f"Datei fehlt oder ist leer: {f.relative_to(root)}")
     except ImportError as e:

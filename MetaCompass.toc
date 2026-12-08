@@ -20,6 +20,19 @@
 ## X-Curse-Project-ID: 1859105
 
 Data\Specs.lua
+Classes\DEATHKNIGHT.lua
+Classes\DEMONHUNTER.lua
+Classes\DRUID.lua
+Classes\EVOKER.lua
+Classes\HUNTER.lua
+Classes\MAGE.lua
+Classes\MONK.lua
+Classes\PALADIN.lua
+Classes\PRIEST.lua
+Classes\ROGUE.lua
+Classes\SHAMAN.lua
+Classes\WARLOCK.lua
+Classes\WARRIOR.lua
 Locales\enUS.lua
 Locales\deDE.lua
 Locales\frFR.lua
