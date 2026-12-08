@@ -1,5 +1,6 @@
 -- Automatisch erzeugt von tools/build_data.py - nicht von Hand bearbeiten.
 -- Quellen: Raider.IO, Warcraft Logs, Blizzard Profile API
+if select(2, UnitClass("player")) ~= "DEMONHUNTER" then return end -- nur die eigene Klasse laden
 local S = MetaCompassData and MetaCompassData.specs
 if not S then return end
 S[577] = {
