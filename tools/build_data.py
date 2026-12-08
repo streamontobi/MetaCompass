@@ -1585,7 +1585,8 @@ def main():
                     help="auto (Standard): M+ höchstens alle 20 Std., Raid immer; oder mplus / raid / mplus,raid")
     ap.add_argument("--raid-class", default="auto",
                     help="auto (Standard): Klassen der Reihe nach ab der gemerkten Stelle - automatisch "
-                         "(GitHub) bis zum WCL-Limit, lokal alle mit Warten; oder ein Klassenname zum Testen")
+                         "(GitHub) bis zum WCL-Limit, lokal alle mit Warten; oder Klassennamen, "
+                         "kommagetrennt (z. B. Warlock,Warrior) - ändert die Rotation nicht")
     ap.add_argument("--out", default=str(Path(__file__).resolve().parent.parent / "Data" / "Specs.lua"))
     ap.add_argument("--state", default=str(Path(__file__).resolve().parent.parent / "Data" / "specs.json"),
                     help="Zwischenstand (alle Ergebnisse), wird nach jedem Spec aktualisiert")
@@ -1693,7 +1694,8 @@ def main():
             start = (STORE.get_json("keep|rotation", 1e12) or {}).get("next", 0) % len(classes)
             todo = classes[start:] + classes[:start]
         else:
-            todo = [c for c in classes if c.lower() == a.raid_class.lower()]
+            want = {x.strip().lower() for x in a.raid_class.split(",") if x.strip()}
+            todo = [c for c in classes if c.lower() in want]
             if not todo:
                 sys.exit(f"Unbekannte Klasse '{a.raid_class}'. Möglich: {', '.join(classes)}")
         for cls in todo:
