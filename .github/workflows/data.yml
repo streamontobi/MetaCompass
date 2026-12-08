@@ -70,8 +70,7 @@ jobs:
 
       - name: Daten erzeugen
         timeout-minutes: 330
-        run: python3 tools/build_data.py --region eu --cache-hours 20 --wcl-zone "${{ vars.WCL_ZONE || 'auto' }}" \
-          --raid-class "${{ inputs.raid_class || 'auto' }}" --parts "${{ inputs.parts || 'auto' }}"
+        run: python3 tools/build_data.py --region eu --cache-hours 20 --wcl-zone "${{ vars.WCL_ZONE || 'auto' }}" --raid-class "${{ inputs.raid_class || 'auto' }}" --parts "${{ inputs.parts || 'auto' }}"
 
       - name: Cache speichern
         if: always() && vars.RUNNER != 'self-hosted'
