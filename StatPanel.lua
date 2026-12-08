@@ -348,10 +348,6 @@ local function UpdateStats(data)
     if f then
         local r, g, b = DistanceColor(f)
         local text = ("%s  |cff%02x%02x%02x%.1f %%|r"):format(L.FULFILLMENT, r * 255, g * 255, b * 255, f * 100)
-        -- Raid: Mischung des Pools zeigen (z. B. kurz nach einem Content-Update viel HC)
-        if ns:GetMode() == "raid" and data.mythic and data.n then
-            text = text .. "   |cffa0a0a0" .. L.POOL_MIX:format(data.mythic, data.n - data.mythic) .. "|r"
-        end
         panel.total:SetText(text)
     else
         panel.total:SetText("")

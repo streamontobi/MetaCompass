@@ -1582,7 +1582,8 @@ def main():
     ap.add_argument("--force", action="store_true", help="alle Specs neu berechnen, auch unveränderte")
     ap.add_argument("--only", default="", help="nur diese Spec-IDs, kommagetrennt (zum Testen)")
     ap.add_argument("--parts", default="auto",
-                    help="auto (Standard): M+ höchstens alle 20 Std., Raid immer; oder mplus / raid / mplus,raid")
+                    help="auto (Standard): M+ höchstens alle 20 Std., Raid immer; oder mplus / raid / mplus,raid; "
+                         "write = nichts abfragen, nur die Dateien aus dem Zwischenstand neu schreiben")
     ap.add_argument("--raid-class", default="auto",
                     help="auto (Standard): Klassen der Reihe nach ab der gemerkten Stelle - automatisch "
                          "(GitHub) bis zum WCL-Limit, lokal alle mit Warten; oder Klassennamen, "
@@ -1614,10 +1615,17 @@ def main():
     prof = Profiles(blizz, a.region)
     # nach Klasse und Spec sortiert: Death Knight Blood, Death Knight Frost, ... Warrior Protection
     specs = sorted(blizz.specs(), key=lambda s: (s["class"], s["spec"]))
+    CLASS_OF.update({s["id"]: class_token(s["class"]) for s in specs})  # für die Klassen-Dateien
     if a.only:
         ids = {int(x) for x in a.only.split(",")}
         specs = [s for s in specs if s["id"] in ids]
     parts = {x.strip().lower() for x in a.parts.split(",") if x.strip()}
+    if parts == {"write"}:
+        # nichts abfragen, nur Specs.lua + Klassen-Dateien aus dem Zwischenstand neu schreiben
+        state = load_state(a.state)
+        write_outputs(state, a.out, a.state)
+        log(f"Fertig (nur geschrieben): {a.out}")
+        return
 
     season, dungeons = rio_season(a.expansion, a.season)
     log(f"Raider.IO Season {season}: {', '.join(d['short'] or d['name'] for d in dungeons)}")
@@ -1747,18 +1755,88 @@ def load_state(path):
     return st
 
 
+# Spec-ID -> Klassen-Kürzel wie im Spiel (UnitClass: "DEATHKNIGHT" ...). Wird beim Lauf aus der
+# Blizzard-API ergänzt; diese Liste ist nur die Rückfallebene (z. B. für --parts write).
+CLASS_OF = {
+    250: "DEATHKNIGHT", 251: "DEATHKNIGHT", 252: "DEATHKNIGHT",
+    577: "DEMONHUNTER", 581: "DEMONHUNTER", 1480: "DEMONHUNTER",
+    102: "DRUID", 103: "DRUID", 104: "DRUID", 105: "DRUID",
+    1467: "EVOKER", 1468: "EVOKER", 1473: "EVOKER",
+    253: "HUNTER", 254: "HUNTER", 255: "HUNTER",
+    62: "MAGE", 63: "MAGE", 64: "MAGE",
+    268: "MONK", 269: "MONK", 270: "MONK",
+    65: "PALADIN", 66: "PALADIN", 70: "PALADIN",
+    256: "PRIEST", 257: "PRIEST", 258: "PRIEST",
+    259: "ROGUE", 260: "ROGUE", 261: "ROGUE",
+    262: "SHAMAN", 263: "SHAMAN", 264: "SHAMAN",
+    265: "WARLOCK", 266: "WARLOCK", 267: "WARLOCK",
+    71: "WARRIOR", 72: "WARRIOR", 73: "WARRIOR",
+}
+CLASS_NAME = {"DEATHKNIGHT": "Death Knight", "DEMONHUNTER": "Demon Hunter"}
+
+
+def class_token(name):
+    """'Death Knight' -> 'DEATHKNIGHT' (wie UnitClass im Spiel)."""
+    return camel(name).upper()
+
+
+HEADER = ("-- Automatisch erzeugt von tools/build_data.py - nicht von Hand bearbeiten.\n"
+          "-- Quellen: Raider.IO, Warcraft Logs, Blizzard Profile API\n")
+
+
+def _write(path, text):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(text, "utf-8")
+    tmp.replace(path)  # erst komplett schreiben, dann ersetzen: bei Abbruch nie halbe Datei
+
+
 def write_outputs(state, lua_path, json_path):
+    """Data/specs.json (Zwischenstand), Data/Specs.lua (nur Kopf) und je Klasse ein eigenes
+    Load-on-Demand-Addon Classes/MetaCompass_<KLASSE>/ - im Spiel wird nur die eigene Klasse geladen."""
     state["generated"] = dt.date.today().isoformat()
-    tmp = Path(json_path).with_suffix(".tmp")
-    tmp.write_text(json.dumps(state, ensure_ascii=False, separators=(",", ":")), "utf-8")
-    tmp.replace(json_path)  # erst komplett schreiben, dann ersetzen: bei Abbruch nie halbe Datei
-    header = ("-- Automatisch erzeugt von tools/build_data.py - nicht von Hand bearbeiten.\n"
-              "-- Quellen: Raider.IO, Warcraft Logs, Blizzard Profile API\n")
-    body = lua({"generated": state["generated"], "top": TOP_N, "season": state.get("season", ""),
-                "raid": state.get("raid", ""), "specs": state["specs"]})
-    tmp = Path(lua_path).with_suffix(".tmp")
-    tmp.write_text(header + "MetaCompassData = " + body + "\n", "utf-8")
-    tmp.replace(lua_path)
+    _write(json_path, json.dumps(state, ensure_ascii=False, separators=(",", ":")))
+    root = Path(lua_path).resolve().parent.parent
+    head = {"generated": state["generated"], "top": TOP_N, "season": state.get("season", ""),
+            "raid": state.get("raid", ""), "specs": {}}
+    _write(lua_path, HEADER + "-- Die Spec-Daten liegen je Klasse in Classes/MetaCompass_<KLASSE>/Data.lua\n"
+           + "MetaCompassData = " + lua(head) + "\n")
+    # Interface-Version wie im Haupt-Addon
+    iface = "120007"
+    try:
+        m = re.search(r"^## Interface:\s*(.+)$", (root / "MetaCompass.toc").read_text("utf-8"), re.M)
+        if m:
+            iface = m.group(1).strip()
+    except OSError:
+        pass
+    by_class = collections.defaultdict(dict)
+    for sid, v in state["specs"].items():
+        tok = CLASS_OF.get(int(sid))
+        if tok:
+            by_class[tok][int(sid)] = v
+        else:
+            log(f"  Spec {sid}: Klasse unbekannt - nicht geschrieben")
+    for tok, specs in sorted(by_class.items()):
+        name = f"MetaCompass_{tok}"
+        folder = root / "Classes" / name
+        title = CLASS_NAME.get(tok, tok.title())
+        _write(folder / f"{name}.toc",
+               f"## Interface: {iface}\n"
+               f"## Title: MetaCompass - {title}\n"
+               f"## Notes: Data for MetaCompass. Loaded automatically, only for this class.\n"
+               f"## Notes-deDE: Daten für MetaCompass. Wird automatisch geladen, nur für diese Klasse.\n"
+               f"## Author: streamontobi\n"
+               f"## Version: @project-version@\n"
+               f"## Group: MetaCompass\n"
+               f"## Dependencies: MetaCompass\n"
+               f"## LoadOnDemand: 1\n"
+               f"## X-License: All Rights Reserved\n"
+               f"\nData.lua\n")
+        body = "".join(f"S[{sid}] = {lua(specs[sid])}\n" for sid in sorted(specs))
+        _write(folder / "Data.lua", HEADER + "local S = MetaCompassData and MetaCompassData.specs\n"
+               "if not S then return end\n" + body)
+
 
 if __name__ == "__main__":
     main()

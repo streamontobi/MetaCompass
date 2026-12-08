@@ -24,6 +24,27 @@ function ns.TopN() return (MetaCompassData and MetaCompassData.top) or 50 end
 -- Spec / Modus -------------------------------------------------------------------
 ns.specID, ns.primaryStat, ns.classFile = nil, nil, select(2, UnitClass("player"))
 
+-- Klassen-Daten: liegen je Klasse in einem eigenen Load-on-Demand-Addon (MetaCompass_WARRIOR ...).
+-- Geladen wird nur die eigene Klasse - spart Speicher und Ladezeit.
+ns.dataAddon = "MetaCompass_" .. (ns.classFile or "")
+function ns.LoadClassData()
+    if ns.dataLoaded then return true end
+    if not (C_AddOns and C_AddOns.LoadAddOn) then return false end
+    if C_AddOns.DoesAddOnExist and not C_AddOns.DoesAddOnExist(ns.dataAddon) then
+        ns.dataProblem = "MISSING"
+        return false
+    end
+    -- gehört zu MetaCompass: falls in der Addon-Liste abgewählt, trotzdem mitladen
+    pcall(function()
+        if C_AddOns.GetAddOnEnableState(ns.dataAddon, UnitName("player")) == 0 then
+            C_AddOns.EnableAddOn(ns.dataAddon, UnitName("player"))
+        end
+    end)
+    local ok, reason = C_AddOns.LoadAddOn(ns.dataAddon)
+    ns.dataLoaded, ns.dataProblem = ok and true or false, (not ok) and (reason or "?") or nil
+    return ns.dataLoaded
+end
+
 function ns:UpdateSpec()
     local idx = GetSpecialization and GetSpecialization()
     if not idx then return end
@@ -114,6 +135,8 @@ SlashCmdList.METACOMPASS = function(msg)
     elseif cmd == "status" then
         local P = "|cff33ff99MetaCompass|r "
         print(P .. L.ST_DATA:format((MetaCompassData and MetaCompassData.generated) or "?"))
+        print("  " .. ns.dataAddon .. ": " .. (ns.dataLoaded and "|cff42fd02OK|r"
+            or ("|cffff5050" .. (ns.dataProblem or "?") .. "|r")))
         local classID = select(3, UnitClass("player"))
         for i = 1, GetNumSpecializationsForClassID(classID) do
             local id, name = GetSpecializationInfoForClassID(classID, i)
@@ -155,6 +178,7 @@ f:SetScript("OnEvent", function(_, event, arg1)
             end
             ns.db = MetaCompassDB
             ns.db.tooltipSpecs = ns.db.tooltipSpecs or {}
+            ns.LoadClassData()
             ns.RegisterOptions()
         end
         ns:Fire("ADDON_LOADED", arg1)
