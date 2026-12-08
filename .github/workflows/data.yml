@@ -7,6 +7,13 @@ on:
   schedule:
     - cron: "7 0,6,12,18 * * *"
   workflow_dispatch:
+    inputs:
+      raid_class:
+        description: "Raid-Klassen (auto = Rotation, sonst z. B. Warlock,Warrior)"
+        default: "auto"
+      parts:
+        description: "auto / raid / mplus / mplus,raid"
+        default: "auto"
 
 permissions:
   contents: write
@@ -63,7 +70,8 @@ jobs:
 
       - name: Daten erzeugen
         timeout-minutes: 330
-        run: python3 tools/build_data.py --region eu --cache-hours 20 --wcl-zone "${{ vars.WCL_ZONE || 'auto' }}"
+        run: python3 tools/build_data.py --region eu --cache-hours 20 --wcl-zone "${{ vars.WCL_ZONE || 'auto' }}" \
+          --raid-class "${{ inputs.raid_class || 'auto' }}" --parts "${{ inputs.parts || 'auto' }}"
 
       - name: Cache speichern
         if: always() && vars.RUNNER != 'self-hosted'
@@ -75,6 +83,7 @@ jobs:
       - name: Neue Daten committen
         if: always()
         run: |
+          set -e
           # neue Dateien sichtbar machen; nur das Erzeugungsdatum geändert zählt nicht
           git add -N Data/Specs.lua Data/specs.json 2>/dev/null || true
           if git diff --quiet -I '^  generated = ' -- Data/Specs.lua && git diff --quiet -- Data/specs.json; then
@@ -85,5 +94,13 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Data/Specs.lua Data/specs.json
           git commit -m "Daten $(date -u +'%F %H:%M')"
-          git pull --rebase --quiet origin "${GITHUB_REF_NAME}" || true
-          git push origin HEAD:"${GITHUB_REF_NAME}"
+          # Specs.lua/specs.json sind erzeugt: bei Konflikt gewinnt immer der frische Stand dieses Laufs
+          # (-X theirs = der Commit, der beim Rebase neu aufgesetzt wird). Andere Dateien bleiben unberührt.
+          for i in 1 2 3; do
+            git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push origin HEAD:"${GITHUB_REF_NAME}" && exit 0
+            echo "Push fehlgeschlagen - neuer Versuch in 15 s"
+            git rebase --abort 2>/dev/null || true
+            sleep 15
+          done
+          echo "::error::Daten konnten nicht gepusht werden"
+          exit 1
