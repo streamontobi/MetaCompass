@@ -5,3 +5,18 @@ ignore:
   - README.md
   - VERSION
   - Data/specs.json
+
+move-folders:
+  MetaCompass/Classes/MetaCompass_DEATHKNIGHT: MetaCompass_DEATHKNIGHT
+  MetaCompass/Classes/MetaCompass_DEMONHUNTER: MetaCompass_DEMONHUNTER
+  MetaCompass/Classes/MetaCompass_DRUID: MetaCompass_DRUID
+  MetaCompass/Classes/MetaCompass_EVOKER: MetaCompass_EVOKER
+  MetaCompass/Classes/MetaCompass_HUNTER: MetaCompass_HUNTER
+  MetaCompass/Classes/MetaCompass_MAGE: MetaCompass_MAGE
+  MetaCompass/Classes/MetaCompass_MONK: MetaCompass_MONK
+  MetaCompass/Classes/MetaCompass_PALADIN: MetaCompass_PALADIN
+  MetaCompass/Classes/MetaCompass_PRIEST: MetaCompass_PRIEST
+  MetaCompass/Classes/MetaCompass_ROGUE: MetaCompass_ROGUE
+  MetaCompass/Classes/MetaCompass_SHAMAN: MetaCompass_SHAMAN
+  MetaCompass/Classes/MetaCompass_WARLOCK: MetaCompass_WARLOCK
+  MetaCompass/Classes/MetaCompass_WARRIOR: MetaCompass_WARRIOR
