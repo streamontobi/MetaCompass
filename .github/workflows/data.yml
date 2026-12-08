@@ -5,7 +5,7 @@ name: Daten
 # Einmal am Tag ist zusätzlich M+ dabei. Neue Daten werden committet, das Release macht release.yml.
 on:
   schedule:
-    - cron: "7 0,6,12,18 * * *"
+    - cron: "7 23,5,11,17 * * *"   # 23:07 UTC = Nachtlauf, fertig vor dem Morgen
   workflow_dispatch:
     inputs:
       raid_class:
@@ -80,7 +80,7 @@ jobs:
           key: metacompass-db-${{ github.run_id }}
 
       - name: Neue Daten committen
-        if: always()
+        if: success() || failure()   # nicht nach Abbruch
         run: |
           set -e
           # neue Dateien sichtbar machen; nur das Erzeugungsdatum geändert zählt nicht

@@ -1,10 +1,15 @@
 name: Release (täglich)
 
-# Einmal am Tag den aktuellen Stand zu CurseForge: 04:17 UTC = 05:17 (Winter) / 06:17 (Sommer) deutscher Zeit.
-# Spieler bekommen so genau ein Update pro Tag. Eigener Code-Release: Tag v* pushen.
+# Einmal am Tag den aktuellen Stand zu CurseForge - aber erst, wenn der Datenlauf FERTIG ist:
+# Auslöser ist das Ende von "Daten". Der erste erfolgreiche Datenlauf eines Tages (UTC) macht den
+# Release, alle weiteren Läufe am selben Tag nicht -> Spieler bekommen genau ein Update pro Tag.
+# Der Nachtlauf startet 23:07 UTC und ist gegen 04:40 UTC fertig (05:40 Winter / 06:40 Sommer).
+# Schlägt er fehl, released der nächste erfolgreiche Lauf am selben Tag.
+# Von Hand ("Run workflow") wird immer released, wenn es Neues gibt. Eigener Code-Release: Tag v* pushen.
 on:
-  schedule:
-    - cron: "17 4 * * *"
+  workflow_run:
+    workflows: ["Daten"]
+    types: [completed]
   workflow_dispatch:
   push:
     tags: ["v*"]
@@ -18,16 +23,29 @@ concurrency:
 
 jobs:
   release:
+    # nach "Daten" nur, wenn der Lauf grün war
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
         with:
+          ref: main          # neuester Stand inkl. der gerade committeten Daten
           fetch-depth: 0
 
       - name: Seit dem letzten Release etwas neu?
         id: check
         if: github.event_name != 'push'
         run: |
+          TODAY=$(date -u +%F)
+          # Automatisch höchstens ein Release pro Tag (Datum des Tags, annotiert = Erstellzeit)
+          if [ "${{ github.event_name }}" = "workflow_run" ]; then
+            DONE=$(git for-each-ref 'refs/tags/v*' --format='%(creatordate:short)' | grep -c "^$TODAY$" || true)
+            if [ "$DONE" -gt 0 ]; then
+              echo "Heute ($TODAY) schon released - kein weiteres Update."
+              echo "go=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
           LAST=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
           if [ -n "$LAST" ] && git diff --quiet "$LAST" HEAD -- . ':(exclude)Data/specs.json'; then
             echo "Nichts Neues seit $LAST - kein Release."
@@ -39,7 +57,10 @@ jobs:
             N=$(( $(git tag -l "v$MAJOR.*" | grep -cE "^v$MAJOR\.[0-9]+$" || true) + 1 ))
             while git rev-parse -q --verify "refs/tags/v$MAJOR.$N" >/dev/null; do N=$((N+1)); done
             TAG="v$MAJOR.$N"
-            git tag "$TAG" && git push origin "$TAG"
+            git config user.name "metacompass-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            # annotiert: trägt das Erstelldatum (für "heute schon released?")
+            git tag -a "$TAG" -m "Release $TAG ($TODAY)" && git push origin "$TAG"
             echo "go=true" >> "$GITHUB_OUTPUT"
           fi
 
