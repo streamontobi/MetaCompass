@@ -30,13 +30,13 @@ jobs:
       METACOMPASS_WAIT: "1"           # am WCL-Limit warten statt aufhören
       METACOMPASS_MAX_MINUTES: "315"  # danach sauber beenden (vor dem Zeitlimit des Schritts)
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       # Cache außerhalb des Checkouts - bleibt auf dem eigenen Server zwischen den Läufen liegen
       - name: Cache-Ort
         run: echo "METACOMPASS_CACHE=${RUNNER_WORKSPACE}/cache" >> "$GITHUB_ENV"
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         if: vars.RUNNER != 'self-hosted'
         with:
           python-version: "3.12"
@@ -47,7 +47,7 @@ jobs:
       # GitHub-Server: Cache zwischen den Läufen über den Actions-Cache (eigener Server: liegt einfach auf der Platte)
       - name: Cache laden
         if: vars.RUNNER != 'self-hosted'
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with:
           path: ${{ runner.workspace }}/cache
           key: metacompass-db-${{ github.run_id }}
@@ -67,7 +67,7 @@ jobs:
 
       - name: Cache speichern
         if: always() && vars.RUNNER != 'self-hosted'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: ${{ runner.workspace }}/cache
           key: metacompass-db-${{ github.run_id }}
