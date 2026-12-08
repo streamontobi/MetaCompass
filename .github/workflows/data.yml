@@ -79,21 +79,30 @@ jobs:
           path: ${{ runner.workspace }}/cache
           key: metacompass-db-${{ github.run_id }}
 
-      - name: Neue Daten committen
+      # Sicherung 1: hat der Lauf Daten verloren? Dann NICHT committen - der alte Stand bleibt.
+      - name: Daten prüfen
+        id: check
         if: success() || failure()   # nicht nach Abbruch
+        run: |
+          git show HEAD:Data/specs.json > "$RUNNER_TEMP/old.json" 2>/dev/null || echo "{}" > "$RUNNER_TEMP/old.json"
+          python3 tools/check_data.py "$RUNNER_TEMP/old.json" Data/specs.json
+
+      - name: Neue Daten committen
+        if: (success() || failure()) && steps.check.outcome == 'success'
         run: |
           set -e
           # neue Dateien sichtbar machen; nur das Erzeugungsdatum geändert zählt nicht
-          git add -N Data/Specs.lua Data/specs.json 2>/dev/null || true
-          if git diff --quiet -I '^  generated = ' -- Data/Specs.lua && git diff --quiet -- Data/specs.json; then
+          git add -N Data/Specs.lua Data/specs.json Classes 2>/dev/null || true
+          if git diff --quiet -I '^MetaCompassData = { generated = ' -I '^  generated = ' -- Data/Specs.lua \
+             && git diff --quiet -- Data/specs.json Classes; then
             echo "Keine neuen Daten."
             exit 0
           fi
           git config user.name "metacompass-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Data/Specs.lua Data/specs.json
+          git add Data/Specs.lua Data/specs.json Classes
           git commit -m "Daten $(date -u +'%F %H:%M')"
-          # Specs.lua/specs.json sind erzeugt: bei Konflikt gewinnt immer der frische Stand dieses Laufs
+          # erzeugte Dateien: bei Konflikt gewinnt immer der frische Stand dieses Laufs
           # (-X theirs = der Commit, der beim Rebase neu aufgesetzt wird). Andere Dateien bleiben unberührt.
           for i in 1 2 3; do
             git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push origin HEAD:"${GITHUB_REF_NAME}" && exit 0
@@ -103,3 +112,21 @@ jobs:
           done
           echo "::error::Daten konnten nicht gepusht werden"
           exit 1
+
+      # Sicherung 2: Datenbank einmal am Tag als Release "cache-seed" ablegen. Geht der Actions-Cache
+      # verloren (7 Tage ungenutzt, GitHub-Störung), startet der nächste Lauf von dort statt bei null.
+      - name: Datenbank sichern (1x täglich)
+        if: success() && vars.RUNNER != 'self-hosted'
+        continue-on-error: true   # eine fehlgeschlagene Sicherung soll den Lauf nicht rot machen
+        run: |
+          DAY=$(gh release view cache-seed --json assets \
+                -q '.assets[] | select(.name=="metacompass.db") | .updatedAt' 2>/dev/null | cut -c1-10 || true)
+          if [ "$DAY" = "$(date -u +%F)" ]; then echo "Heute schon gesichert."; exit 0; fi
+          # saubere Kopie (WAL-Modus: nicht einfach die Datei kopieren)
+          python3 -c "import sqlite3,sys; s=sqlite3.connect(sys.argv[1]); d=sqlite3.connect(sys.argv[2]); s.backup(d); d.close(); s.close()" \
+            "$METACOMPASS_CACHE/metacompass.db" "$RUNNER_TEMP/metacompass.db"
+          gh release view cache-seed >/dev/null 2>&1 || \
+            gh release create cache-seed --prerelease --title "Datenbank-Sicherung" \
+              --notes "Automatische Sicherung der Datenbank für die Datenläufe - kein Addon-Release."
+          gh release upload cache-seed "$RUNNER_TEMP/metacompass.db" --clobber
+          echo "Datenbank gesichert ($(du -h "$RUNNER_TEMP/metacompass.db" | cut -f1))"

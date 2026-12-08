@@ -7,6 +7,11 @@ name: Release (täglich)
 # Schlägt er fehl, released der nächste erfolgreiche Lauf am selben Tag.
 # Von Hand ("Run workflow") wird immer released, wenn es Neues gibt. Eigener Code-Release: Tag v* pushen.
 on:
+  # Sicherung 3: falls GitHub den Release nach dem Datenlauf nicht auslöst (Störung, verspäteter
+  # Lauf), released dieser Zeitplan den neuesten Stand - 05:47 UTC = 06:47 Winter / 07:47 Sommer.
+  # Ist heute schon released, passiert nichts.
+  schedule:
+    - cron: "47 5 * * *"
   workflow_run:
     workflows: ["Daten"]
     types: [completed]
@@ -38,7 +43,7 @@ jobs:
         run: |
           TODAY=$(date -u +%F)
           # Automatisch höchstens ein Release pro Tag (Datum des Tags, annotiert = Erstellzeit)
-          if [ "${{ github.event_name }}" = "workflow_run" ]; then
+          if [ "${{ github.event_name }}" = "workflow_run" ] || [ "${{ github.event_name }}" = "schedule" ]; then
             DONE=$(git for-each-ref 'refs/tags/v*' --format='%(creatordate:short)' | grep -c "^$TODAY$" || true)
             if [ "$DONE" -gt 0 ]; then
               echo "Heute ($TODAY) schon released - kein weiteres Update."
