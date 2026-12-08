@@ -3,7 +3,8 @@ local L = ns.L
 
 MetaCompass = ns -- öffentliche API, z. B. für Stashwise: MetaCompass.GetUpgrade(itemLink), MetaCompass.ApplyIcon(button, itemLink)
 
-local DEFAULTS = { mode = "auto", tooltip = true, icons = true, panel = true }
+local DEFAULTS = { mode = "auto", tooltip = true, icons = true, panel = true, shopping = true,
+                   simcBags = true, simcVault = true }
 
 -- kleines Callback-System -------------------------------------------------------
 local listeners = {}
@@ -128,6 +129,8 @@ SlashCmdList.METACOMPASS = function(msg)
         end
         print("  Baganator: " .. (not C_AddOns.IsAddOnLoaded("Baganator") and L.ST_BAG_NONE
             or (ns.baganator and ("|cff42fd02" .. L.ST_BAG_OK .. "|r") or ("|cffff5050" .. L.ST_BAG_FAIL .. "|r"))))
+    elseif cmd == "simc" then
+        ns.ShowSimc()
     elseif cmd == "options" and ns.settingsCategory then
         Settings.OpenToCategory(ns.settingsCategory:GetID())
     else

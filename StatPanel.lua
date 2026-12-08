@@ -145,10 +145,10 @@ local function Build()
 
     -- Reiter links, Modus rechts
     local function setTab(tab) return function() ns.db.panelTab = tab; ns.UpdateStatPanel() end end
-    panel.tabStats = ns.FlatButton(panel, L.STAT_TARGETS, 74, 18)
+    panel.tabStats = ns.FlatButton(panel, L.STAT_TARGETS, 72, 18)
     panel.tabStats:SetPoint("TOPLEFT", 8, -8)
     panel.tabStats:SetScript("OnClick", setTab("stats"))
-    panel.tabGear = ns.FlatButton(panel, L.GEAR, 74, 18)
+    panel.tabGear = ns.FlatButton(panel, L.GEAR, 72, 18)
     panel.tabGear:SetPoint("LEFT", panel.tabStats, "RIGHT", 1, 0)
     panel.tabGear:SetScript("OnClick", setTab("gear"))
 
@@ -162,6 +162,18 @@ local function Build()
     panel.mplus = ns.FlatButton(panel, L.MPLUS, 36, 18)
     panel.mplus:SetPoint("RIGHT", panel.raid, "LEFT", -1, 0)
     panel.mplus:SetScript("OnClick", setMode("mplus"))
+
+    -- SimulationCraft-Export für Raidbots
+    panel.simc = ns.FlatButton(panel, "SimC", 30, 18)
+    panel.simc:SetPoint("RIGHT", panel.mplus, "LEFT", -4, 0)
+    panel.simc:SetScript("OnClick", function() ns.ShowSimc() end)
+    panel.simc:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+        GameTooltip:SetText("SimulationCraft", 1, 1, 1)
+        GameTooltip:AddLine(L.SIMC_TIP, nil, nil, nil, true)
+        GameTooltip:Show()
+    end)
+    panel.simc:SetScript("OnLeave", GameTooltip_Hide)
 
     -- Reiter "Zielwerte"
     panel.stats = CreateFrame("Frame", nil, panel)

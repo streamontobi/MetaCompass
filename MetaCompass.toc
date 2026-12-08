@@ -50,4 +50,6 @@ Score.lua
 Tooltip.lua
 Icons.lua
 StatPanel.lua
+Shopping.lua
+Simc.lua
 Talents.lua

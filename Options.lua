@@ -133,6 +133,7 @@ function ns.RegisterOptions()
     Header(page, L.OPT_DISPLAY, -268)
     Checkbox(page, "icons", L.OPT_ICONS, -292)
     Checkbox(page, "panel", L.OPT_PANEL, -320)
+    Checkbox(page, "shopping", L.OPT_SHOPPING, -348)
 
     page:SetScript("OnShow", function()
         specDD:GenerateMenu()
