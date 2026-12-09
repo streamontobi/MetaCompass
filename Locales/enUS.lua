@@ -112,6 +112,8 @@ local L = {
     OPT_SCALE_SHOP = "Shopping list (auction house)",
     OPT_SCALE_SIMC = "SimC export",
     OPT_SCALE_RESET = "Reset to 100 %",
+    OPT_PREVIEW = "Preview",
+    OPT_PREVIEW_HINT = "Point at a slider to see a preview of the window.",
 }
 
 ns.L = L
