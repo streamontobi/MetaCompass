@@ -1817,6 +1817,12 @@ def _norm(s):
 
 STOP_WORDS = {"of", "the", "and", "a", "an", "to", "enchant"}
 
+# Feste Zuordnung Verzauberung -> kaufbares Item, wenn Blizzards Itemsuche das Item nicht kennt
+# (Name in Kleinbuchstaben, wie er in den Daten steht)
+MANUAL_SCROLLS = {
+    "rite of the hash'ey": 273072,
+}
+
 
 def make_scroll_resolver(blizz):
     found = {}
@@ -1825,6 +1831,8 @@ def make_scroll_resolver(blizz):
         base, tier = _scroll_name(name)
         if not base:
             return 0
+        if _norm(base) in MANUAL_SCROLLS:
+            return MANUAL_SCROLLS[_norm(base)]
         # Jeder Name wird gesucht - nicht nur "Enchant ...", auch z. B. Waffen-Riten wie "Rite of the Hash'ey".
         # Gibt es kein Item mit genau diesem Namen (z. B. Todesritter-Runen), bleibt es bei 0.
         # Ob ein gefundenes Item handelbar ist, prüft die Einkaufsliste im Spiel.
