@@ -136,7 +136,7 @@ S[259] = {
         },
         SHOULDER = {
           id = 8001,
-          item = 0,
+          item = 243991,
           s = 0.73,
           name = "Enchant Shoulders - Amirdrassil's Grace |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
         },
@@ -154,7 +154,7 @@ S[259] = {
         },
         FEET = {
           id = 7963,
-          item = 0,
+          item = 243953,
           s = 0.71,
           name = "Enchant Boots - Lynx's Dexterity |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
         },
@@ -496,7 +496,7 @@ S[259] = {
           },
           SHOULDER = {
             id = 8001,
-            item = 0,
+            item = 243991,
             s = 0.75,
             name = "Enchant Shoulders - Amirdrassil's Grace |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -514,7 +514,7 @@ S[259] = {
           },
           FEET = {
             id = 7963,
-            item = 0,
+            item = 243953,
             s = 0.66,
             name = "Enchant Boots - Lynx's Dexterity |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -901,7 +901,7 @@ S[259] = {
           },
           SHOULDER = {
             id = 8001,
-            item = 0,
+            item = 243991,
             s = 0.74,
             name = "Enchant Shoulders - Amirdrassil's Grace |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -919,7 +919,7 @@ S[259] = {
           },
           FEET = {
             id = 7963,
-            item = 0,
+            item = 243953,
             s = 0.7,
             name = "Enchant Boots - Lynx's Dexterity |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -1282,7 +1282,7 @@ S[259] = {
           },
           SHOULDER = {
             id = 8001,
-            item = 0,
+            item = 243991,
             s = 0.75,
             name = "Enchant Shoulders - Amirdrassil's Grace |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -1300,7 +1300,7 @@ S[259] = {
           },
           FEET = {
             id = 7963,
-            item = 0,
+            item = 243953,
             s = 0.66,
             name = "Enchant Boots - Lynx's Dexterity |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -2710,7 +2710,7 @@ S[261] = {
         },
         SHOULDER = {
           id = 8001,
-          item = 0,
+          item = 243991,
           s = 0.82,
           name = "Enchant Shoulders - Amirdrassil's Grace |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
         },
@@ -2728,7 +2728,7 @@ S[261] = {
         },
         FEET = {
           id = 7963,
-          item = 0,
+          item = 243953,
           s = 0.81,
           name = "Enchant Boots - Lynx's Dexterity |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
         },
@@ -3060,7 +3060,7 @@ S[261] = {
           },
           SHOULDER = {
             id = 8001,
-            item = 0,
+            item = 243991,
             s = 0.79,
             name = "Enchant Shoulders - Amirdrassil's Grace |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -3078,7 +3078,7 @@ S[261] = {
           },
           FEET = {
             id = 7963,
-            item = 0,
+            item = 243953,
             s = 0.7,
             name = "Enchant Boots - Lynx's Dexterity |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -3408,7 +3408,7 @@ S[261] = {
           },
           SHOULDER = {
             id = 8001,
-            item = 0,
+            item = 243991,
             s = 0.81,
             name = "Enchant Shoulders - Amirdrassil's Grace |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -3426,7 +3426,7 @@ S[261] = {
           },
           FEET = {
             id = 7963,
-            item = 0,
+            item = 243953,
             s = 0.76,
             name = "Enchant Boots - Lynx's Dexterity |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -3754,7 +3754,7 @@ S[261] = {
           },
           SHOULDER = {
             id = 8001,
-            item = 0,
+            item = 243991,
             s = 0.79,
             name = "Enchant Shoulders - Amirdrassil's Grace |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -3772,7 +3772,7 @@ S[261] = {
           },
           FEET = {
             id = 7963,
-            item = 0,
+            item = 243953,
             s = 0.7,
             name = "Enchant Boots - Lynx's Dexterity |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
