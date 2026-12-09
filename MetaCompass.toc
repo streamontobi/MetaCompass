@@ -14,6 +14,7 @@
 ## Author: streamontobi
 ## Version: @project-version@
 ## SavedVariables: MetaCompassDB
+## SavedVariablesPerCharacter: MetaCompassCharDB
 ## OptionalDeps: Baganator, ElvUI, Bagnon, Combuctor, Bagnonium, AdiBags, BetterBags, ArkInventory, EllesmereUI, EllesmereUIBags, EUIStandaloneBags, LiteBag, Inventorian, Sorted
 ## IconTexture: Interface\Icons\INV_Misc_Coin_17
 ## X-License: All Rights Reserved
