@@ -106,6 +106,12 @@ local L = {
     SIMC_HINT = "Text is selected - just press Ctrl+C, then paste on raidbots.com.",
     SIMC_TIP = "Profile for Raidbots / SimulationCraft - optionally with bag items and Great Vault for Top Gear.",
     SIMC_COPIED = "SimC profile copied - paste it on raidbots.com.",
+    OPT_SCALE_HEAD = "Window size",
+    OPT_SCALE_STAT = "Stats panel (character window)",
+    OPT_SCALE_TALENT = "Meta builds (talent window)",
+    OPT_SCALE_SHOP = "Shopping list (auction house)",
+    OPT_SCALE_SIMC = "SimC export",
+    OPT_SCALE_RESET = "Reset to 100 %",
 }
 
 ns.L = L
