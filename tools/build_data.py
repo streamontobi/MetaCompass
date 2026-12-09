@@ -1815,8 +1815,11 @@ def make_scroll_resolver(blizz):
 
     def resolve(name):
         base, tier = _scroll_name(name)
-        if not base.lower().startswith("enchant "):
-            return 0          # keine Schriftrolle (z. B. Spezialverzauberung ohne Item)
+        if not base:
+            return 0
+        # Jeder Name wird gesucht - nicht nur "Enchant ...", auch z. B. Waffen-Riten wie "Rite of the Hash'ey".
+        # Gibt es kein Item mit genau diesem Namen (z. B. Todesritter-Runen), bleibt es bei 0.
+        # Ob ein gefundenes Item handelbar ist, prüft die Einkaufsliste im Spiel.
         key = f"keep|scroll2|{base}|{tier}"   # scroll2: alte Einträge (auch gespeicherte Fehlschläge) ignorieren
         if key in found:
             return found[key]
@@ -1846,8 +1849,8 @@ def make_scroll_resolver(blizz):
 
         try:
             # 1. ganzer Name, 2. nur der Teil nach "Enchant Helm - " (falls die Suche Bindestriche nicht mag)
-            short = base.split(" - ", 1)[1] if " - " in base else base
-            for term in (base, short):
+            terms = [base] + ([base.split(" - ", 1)[1]] if " - " in base else [])
+            for term in terms:
                 res = search(term)
                 seen_names += [n for _, n in res[:5]]
                 ids = sorted({i for i, n in res if i and n.lower() == base.lower()})
