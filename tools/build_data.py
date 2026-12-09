@@ -1827,16 +1827,21 @@ def make_scroll_resolver(blizz):
         ids, seen_names = [], []
 
         def search(term):
-            d = cached_get(f"https://{blizz.region}.api.blizzard.com/data/wow/search/item",
-                           params={"namespace": f"static-{blizz.region}", "name.en_US": term,
-                                   "orderby": "id:desc", "_pageSize": 100},  # neueste Items zuerst
-                           headers={"Authorization": f"Bearer {blizz.token}"}, limiter=blizz.limiter)
+            # neueste Items zuerst; bis zu 5 Seiten, bis der genaue Name dabei ist
             out = []
-            for r in (d or {}).get("results") or []:
-                data = r.get("data") or {}
-                nm = (data.get("name") or {})
-                nm = nm.get("en_US") if isinstance(nm, dict) else nm
-                out.append((data.get("id"), (nm or "").strip()))
+            for page in range(1, 6):
+                d = cached_get(f"https://{blizz.region}.api.blizzard.com/data/wow/search/item",
+                               params={"namespace": f"static-{blizz.region}", "name.en_US": term,
+                                       "orderby": "id:desc", "_pageSize": 100, "_page": page},
+                               headers={"Authorization": f"Bearer {blizz.token}"}, limiter=blizz.limiter)
+                results = (d or {}).get("results") or []
+                for r in results:
+                    data = r.get("data") or {}
+                    nm = (data.get("name") or {})
+                    nm = nm.get("en_US") if isinstance(nm, dict) else nm
+                    out.append((data.get("id"), (nm or "").strip()))
+                if any(n.lower() == base.lower() for _, n in out) or page >= (d or {}).get("pageCount", 1):
+                    break
             return out
 
         try:
