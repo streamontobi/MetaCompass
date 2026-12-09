@@ -44,7 +44,20 @@ local INVTYPE = {
     INVTYPE_WEAPONMAINHAND = "main_hand", INVTYPE_RANGED = "main_hand", INVTYPE_RANGEDRIGHT = "main_hand",
     INVTYPE_WEAPONOFFHAND = "off_hand", INVTYPE_SHIELD = "off_hand", INVTYPE_HOLDABLE = "off_hand",
 }
-local BAG_ILVL_RANGE = 30 -- Taschen: nur Items bis so viele Stufen unter deinem Schnitt (kein Altkram)
+-- Zusatzinfos für Raidbots (Upgrade-/Katalysator-Optionen in Top Gear, Bonuswürfe).
+-- Dieselben Währungs-, Item- und Erfolgs-IDs, die auch das SimulationCraft-Addon ausliest.
+local CATALYST_CURRENCIES = { 2813, 3116, 3269, 3378, 3465 }
+local UPGRADE_CURRENCIES = { 1191, 1792, 1813, 1931, 2122, 3008, 3284, 3286, 3288, 3290, 3341, 3343, 3345, 3347,
+                             3383, 3442, 3443, 3444, 3445, 3446 }
+local UPGRADE_ITEMS = { 173381, 180055, 180057, 180058, 180059, 180060, 204276, 204681, 204682, 204697, 206366,
+                        210221, 210232, 210233, 211296, 224069, 224072, 224073, 228338, 228339, 228368, 229388,
+                        229389, 229390, 230285, 230286, 230287, 230906, 230935, 230936, 230937, 231756, 231767,
+                        231768, 231769, 232875, 239146, 239203, 251993, 251994, 256559, 256607, 256608, 274476,
+                        275380, 275383, 275385, 268552, 280562 }
+local UPGRADE_ACHIEVEMENTS = { 19326, 19397, 19398, 19577, 19578, 19579, 40107, 40115, 40118, 40939, 40942, 40943,
+                               40944, 40945, 41886, 41887, 41888, 41892, 42767, 42768, 42769, 42770, 61809, 62410,
+                               62411, 62412, 62414, 62416 }
+local BONUS_ROLL_CURRENCIES = { 3418, 3511 }
 
 -- Hilfen -----------------------------------------------------------------------------------------------
 local function Snake(s) -- "NightElf" -> "night_elf"
@@ -69,19 +82,25 @@ local function ItemLine(slotName, link)
     local gems = {}
     for i = 3, 6 do if n(i) > 0 then gems[#gems + 1] = n(i) end end
     if #gems > 0 then out[#out + 1] = "gem_id=" .. table.concat(gems, "/") end
-    local context, numBonus = n(12), n(13)
+    local numBonus = n(13)
     local bonus = {}
     for i = 1, numBonus do bonus[#bonus + 1] = n(13 + i) end
     if #bonus > 0 then out[#out + 1] = "bonus_id=" .. table.concat(bonus, "/") end
-    if context > 0 then out[#out + 1] = "context=" .. context end
     local p = 14 + numBonus
     local mods = {}
     for i = 0, n(p) - 1 do mods[n(p + 1 + i * 2)] = n(p + 2 + i * 2) end
-    if (mods[9] or 0) > 0 then out[#out + 1] = "drop_level=" .. mods[9] end -- Stufe beim Erhalt
+    -- Item-Modifikatoren: 9 = Stufe beim Erhalt, 28 = Content-Tuning, 29/30 = gewählte Handwerks-Werte,
+    -- 64 = umgeleitete Grundwerte (z. B. Set-Teile aus dem Katalysator)
+    if (mods[9] or 0) > 0 then out[#out + 1] = "drop_level=" .. mods[9] end
+    if (mods[28] or 0) > 0 then out[#out + 1] = "content_tuning=" .. mods[28] end
     local crafted = {}
-    if (mods[29] or 0) > 0 then crafted[#crafted + 1] = mods[29] end   -- gewählte Handwerks-Werte
+    if (mods[29] or 0) > 0 then crafted[#crafted + 1] = mods[29] end
     if (mods[30] or 0) > 0 then crafted[#crafted + 1] = mods[30] end
     if #crafted > 0 then out[#out + 1] = "crafted_stats=" .. table.concat(crafted, "/") end
+    local quality = C_TradeSkillUI and C_TradeSkillUI.GetItemCraftedQualityByItemInfo
+        and C_TradeSkillUI.GetItemCraftedQualityByItemInfo(link)
+    if (quality or 0) > 0 then out[#out + 1] = "crafting_quality=" .. quality end
+    if (mods[64] or 0) > 0 then out[#out + 1] = "redirected_base_stats=" .. mods[64] end
     return table.concat(out, ",")
 end
 
@@ -99,22 +118,15 @@ local function Choice(lines, link)
     return true
 end
 
+-- alle anlegbaren Items aus den Taschen (wie beim SimC-Addon - Raidbots filtert selbst)
 local function BagItems(lines)
-    local _, avg = GetAverageItemLevel()
-    local min = (avg or 0) - BAG_ILVL_RANGE
     local found = 0
     for bag = 0, NUM_BAG_SLOTS or 4 do
         for slot = 1, C_Container.GetContainerNumSlots(bag) do
             local info = C_Container.GetContainerItemInfo(bag, slot)
             local link = info and info.hyperlink
-            if link and C_Item.IsEquippableItem(link) then
-                local _, _, quality = C_Item.GetItemInfo(link)
-                local ilvl = C_Item.GetDetailedItemLevelInfo(link)
-                local id = C_Item.GetItemInfoInstant(link)
-                local usable = not (C_PlayerInfo and C_PlayerInfo.CanUseItem) or C_PlayerInfo.CanUseItem(id)
-                if (quality or 0) >= 2 and (ilvl or 0) >= min and usable and Choice(lines, link) then
-                    found = found + 1
-                end
+            if link and C_Item.IsEquippableItem(link) and Choice(lines, link) then
+                found = found + 1
             end
         end
     end
@@ -136,8 +148,131 @@ local function VaultItems(lines)
     return found
 end
 
+-- Skillung eines Trait-Systems als "entryID:rang/..." (z. B. Omniumfoliant)
+local function TraitString(configID)
+    local info = configID and C_Traits.GetConfigInfo(configID)
+    if not info then return nil end
+    local out = {}
+    for _, treeID in ipairs(info.treeIDs or {}) do
+        for _, nodeID in ipairs(C_Traits.GetTreeNodes(treeID) or {}) do
+            local node = C_Traits.GetNodeInfo(configID, nodeID)
+            if node and (node.ranksPurchased or 0) > 0 and node.activeEntry then
+                out[#out + 1] = node.activeEntry.entryID .. ":" .. ((node.currentRank or 0) > 0 and node.currentRank
+                    or node.ranksPurchased)
+            end
+        end
+    end
+    return #out > 0 and table.concat(out, "/") or nil
+end
+local OMNIUM_SYSTEM = 48 -- Trait-System des Omniumfolianten (seit 12.0.7)
+
+local B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+local function SetLoadoutSpec(code, specID)
+    if not code or #code < 4 then return code end
+    local v = {}
+    for i = 1, 4 do
+        v[i] = (B64:find(code:sub(i, i), 1, true) or 1) - 1
+    end
+    v[2] = (v[2] % 4) + (specID % 16) * 4
+    v[3] = math.floor(specID / 16) % 64
+    v[4] = math.floor(specID / 1024) % 64
+    local head = ""
+    for i = 1, 4 do head = head .. B64:sub(v[i] + 1, v[i] + 1) end
+    return head .. code:sub(5)
+end
+
+local function CurrencyAmount(id)
+    local info = C_CurrencyInfo and C_CurrencyInfo.GetCurrencyInfo(id)
+    return info and info.quantity
+end
+
+-- Bonuswürfe dieser Season (pro Charakter gespeichert, siehe Aufzeichnung unten)
+local function SeasonID()
+    local s = C_SeasonInfo and C_SeasonInfo.GetCurrentDisplaySeasonID and C_SeasonInfo.GetCurrentDisplaySeasonID()
+    if not s or s == 0 then s = C_MythicPlus and C_MythicPlus.GetCurrentSeason and C_MythicPlus.GetCurrentSeason() end
+    return s or 0
+end
+
+local function BonusRollItems()
+    local out, season = {}, SeasonID()
+    for _, r in ipairs((MetaCompassCharDB and MetaCompassCharDB.bonusRolls) or {}) do
+        if r.season == season then
+            out[#out + 1] = ("%d:%d:%d:%d:%d:%d"):format(r.currency or 0, r.source or 0, r.context or 0,
+                r.keyLevel or 0, r.itemId or 0, r.spec or 0)
+        end
+    end
+    table.sort(out)
+    return table.concat(out, "/")
+end
+
+local function AdditionalInfo(lines)
+    lines[#lines + 1] = ""
+    lines[#lines + 1] = "### Additional Character Info"
+    local function add(text)
+        lines[#lines + 1] = "#"
+        lines[#lines + 1] = "# " .. text
+    end
+    local list = {}
+    for _, id in ipairs(CATALYST_CURRENCIES) do
+        local q = CurrencyAmount(id)
+        if q then list[#list + 1] = id .. ":" .. q end
+    end
+    add("catalyst_currencies=" .. table.concat(list, "/"))
+
+    list = {}
+    for _, id in ipairs(UPGRADE_CURRENCIES) do
+        local q = CurrencyAmount(id)
+        if (q or 0) > 0 then list[#list + 1] = "c:" .. id .. ":" .. q end
+    end
+    for _, id in ipairs(UPGRADE_ITEMS) do
+        local q = C_Item.GetItemCount(id, true, true, true)
+        if (q or 0) > 0 then list[#list + 1] = "i:" .. id .. ":" .. q end
+    end
+    add("upgrade_currencies=" .. table.concat(list, "/"))
+
+    if C_ItemUpgrade and C_ItemUpgrade.GetHighWatermarkForSlot then
+        list = {}
+        for slot = 0, 16 do -- Enum.ItemRedundancySlot, nicht Ausrüstungsplätze
+            local char, account = C_ItemUpgrade.GetHighWatermarkForSlot(slot)
+            if char or account then list[#list + 1] = slot .. ":" .. (char or 0) .. ":" .. (account or 0) end
+        end
+        add("slot_high_watermarks=" .. table.concat(list, "/"))
+    end
+
+    list = {}
+    for _, id in ipairs(UPGRADE_ACHIEVEMENTS) do
+        local completed = select(4, GetAchievementInfo(id))
+        if completed then list[#list + 1] = id end
+    end
+    add("upgrade_achievements=" .. table.concat(list, "/"))
+
+    list = {}
+    for _, id in ipairs(BONUS_ROLL_CURRENCIES) do
+        local q = CurrencyAmount(id)
+        if q then list[#list + 1] = id .. ":" .. q end
+    end
+    add("bonus_roll_currencies=" .. table.concat(list, "/"))
+
+    local rolls = BonusRollItems()
+    if rolls ~= "" then add("bonus_roll_items=" .. rolls) end
+end
+
+-- Prüfsumme (Adler-32) über den Profiltext - zeigt Raidbots, dass der Text unverändert ist
+local function Adler32(s)
+    local a, b = 1, 0
+    for i = 1, #s do
+        a = (a + s:byte(i)) % 65521
+        b = (b + a) % 65521
+    end
+    return b * 65536 + a
+end
+
+local function Title(s) -- "beast_mastery" -> "Beast Mastery"
+    return (s:gsub("_", " "):gsub("(%a)([%w]*)", function(f, r) return f:upper() .. r end))
+end
+
 -- Profil zusammenbauen -------------------------------------------------------------------------------
-function ns.SimcProfile(withBags, withVault)
+function ns.SimcProfile(withBags, withVault, withOffspec)
     local name = UnitName("player")
     local _, classFile = UnitClass("player")
     local _, raceFile = UnitRace("player")
@@ -149,9 +284,14 @@ function ns.SimcProfile(withBags, withVault)
     local region = (GetCurrentRegionName and GetCurrentRegionName() or "eu"):lower()
 
     local lines = {}
-    lines[#lines + 1] = ("# %s - %s - %s - %s/%s"):format(name, specName or "?", date("%Y-%m-%d %H:%M"),
+    lines[#lines + 1] = ("# %s - %s - %s - %s/%s"):format(name, Title(SPEC[specID] or specName or "?"),
+        date("%Y-%m-%d %H:%M"),
         region:upper(), GetRealmName() or "?")
     lines[#lines + 1] = "# MetaCompass " .. version
+    local wowVersion, build, _, toc = GetBuildInfo()
+    lines[#lines + 1] = ("# WoW %s.%s, TOC %s"):format(wowVersion or "?", build or "?", toc or "?")
+    lines[#lines + 1] = "# Requires SimulationCraft 1000-01 or newer"
+    lines[#lines + 1] = ""
     lines[#lines + 1] = ('%s="%s"'):format(CLASS[classFile] or Slug(classFile), name)
     lines[#lines + 1] = "level=" .. UnitLevel("player")
     lines[#lines + 1] = "race=" .. (RACE[raceFile] or Snake(raceFile or "human"))
@@ -169,6 +309,10 @@ function ns.SimcProfile(withBags, withVault)
     end
     lines[#lines + 1] = "professions=" .. table.concat(profs, "/")
     lines[#lines + 1] = "spec=" .. (SPEC[specID] or Slug(specName))
+    local lootSpec = GetLootSpecialization and GetLootSpecialization() or 0
+    if lootSpec == 0 then lootSpec = specID end
+    local lootName = lootSpec and select(2, GetSpecializationInfoByID(lootSpec))
+    lines[#lines + 1] = "# loot_spec=" .. (SPEC[lootSpec] or Slug(lootName or "?"))
     lines[#lines + 1] = ""
     local configID = C_ClassTalents and C_ClassTalents.GetActiveConfigID()
     local talents = configID and C_Traits.GenerateImportString(configID)
@@ -176,27 +320,91 @@ function ns.SimcProfile(withBags, withVault)
         lines[#lines + 1] = "talents=" .. talents
         lines[#lines + 1] = ""
     end
+    -- gespeicherte Talent-Loadouts als Kommentar (Raidbots kann sie zum Vergleich anbieten)
+    local saved = 0
+    for _, id in ipairs((C_ClassTalents and specID and C_ClassTalents.GetConfigIDsBySpecID(specID)) or {}) do
+        local info = C_Traits.GetConfigInfo(id)
+        local code = info and C_Traits.GenerateImportString(id)
+        if code and code ~= "" and code ~= talents then
+            lines[#lines + 1] = "# Saved Loadout: " .. (info.name or "?")
+            lines[#lines + 1] = "# talents=" .. code
+            saved = saved + 1
+        end
+    end
+    if saved > 0 then lines[#lines + 1] = "" end
+    -- Loadouts der anderen Specs (wählbar)
+    if withOffspec and C_ClassTalents then
+        for idx = 1, GetNumSpecializations() do
+            local otherID, otherName = GetSpecializationInfo(idx)
+            if otherID and otherID ~= specID then
+                local block = {}
+                local active = C_ClassTalents.GetLastSelectedSavedConfigID
+                    and C_ClassTalents.GetLastSelectedSavedConfigID(otherID)
+                for _, id in ipairs(C_ClassTalents.GetConfigIDsBySpecID(otherID) or {}) do
+                    local info = C_Traits.GetConfigInfo(id)
+                    local code = info and SetLoadoutSpec(C_Traits.GenerateImportString(id), otherID)
+                    if code and code ~= "" then
+                        if id == active then
+                            table.insert(block, 1, "offspec_talents=" .. code)
+                        else
+                            block[#block + 1] = "# Offspec Loadout: " .. (info.name or "?")
+                            block[#block + 1] = "# offspec_talents=" .. code
+                        end
+                    end
+                end
+                if block[1] then
+                    lines[#lines + 1] = "### Offspec Loadouts: " .. Title(SPEC[otherID] or otherName or "?")
+                    for _, l in ipairs(block) do lines[#lines + 1] = l end
+                    lines[#lines + 1] = ""
+                end
+            end
+        end
+    end
+    -- Omniumfoliant
+    local omnium = C_Traits.GetConfigIDBySystemID and TraitString(C_Traits.GetConfigIDBySystemID(OMNIUM_SYSTEM))
+    if omnium then
+        lines[#lines + 1] = "omnium_talents=" .. omnium
+        lines[#lines + 1] = ""
+    end
 
     for _, s in ipairs(SLOTS) do
-        local line = ItemLine(s[2], GetInventoryItemLink("player", s[1]))
-        if line then lines[#lines + 1] = line end
+        local link = GetInventoryItemLink("player", s[1])
+        local line = ItemLine(s[2], link)
+        if line then
+            local itemName = C_Item.GetItemInfo(link) or link:match("%[(.-)%]") or "?"
+            lines[#lines + 1] = ("# %s (%s)"):format(itemName, C_Item.GetDetailedItemLevelInfo(link) or "?")
+            lines[#lines + 1] = line
+        end
     end
 
     local notes = {}
     if withBags then
-        lines[#lines + 1] = ""
-        lines[#lines + 1] = "### Gear from Bags"
-        BagItems(lines)
-        lines[#lines + 1] = "#"
+        local block = {}
+        if BagItems(block) > 0 then
+            lines[#lines + 1] = ""
+            lines[#lines + 1] = "### Gear from Bags"
+            for _, l in ipairs(block) do lines[#lines + 1] = l end
+        end
     end
     if withVault then
-        lines[#lines + 1] = ""
-        lines[#lines + 1] = "### Weekly Reward Choices"
-        if VaultItems(lines) == 0 then notes[#notes + 1] = L.SIMC_VAULT_NONE end
-        lines[#lines + 1] = "#"
-        lines[#lines + 1] = "### End of Weekly Reward Choices"
+        local block = {}
+        if VaultItems(block) > 0 then
+            lines[#lines + 1] = ""
+            lines[#lines + 1] = "### Weekly Reward Choices"
+            for _, l in ipairs(block) do lines[#lines + 1] = l end
+            lines[#lines + 1] = "#"
+            lines[#lines + 1] = "### End of Weekly Reward Choices"
+        else
+            notes[#notes + 1] = L.SIMC_VAULT_NONE
+        end
     end
-    return table.concat(lines, "\n"), notes
+    AdditionalInfo(lines)
+    local text = table.concat(lines, "\n") .. "\n\n"
+    -- als zwei Hälften formatieren: "%x" läuft in WoW-Lua bei Werten ab 2^31 über
+    local sum = Adler32(text)
+    local hi, lo = math.floor(sum / 65536), sum % 65536
+    local hex = hi > 0 and ("%x%04x"):format(hi, lo) or ("%x"):format(lo)
+    return text .. "# Checksum: " .. hex, notes
 end
 
 -- Fenster ----------------------------------------------------------------------------------------------
@@ -248,7 +456,8 @@ local function CreateWindow()
         return cb
     end
     win.bags = check("simcBags", L.SIMC_BAGS, 10)
-    win.vault = check("simcVault", L.SIMC_VAULT, 220)
+    win.vault = check("simcVault", L.SIMC_VAULT, 210)
+    win.offspec = check("simcOffspec", L.SIMC_OFFSPEC, 400)
 
     local scroll = CreateFrame("ScrollFrame", nil, win, "UIPanelScrollFrameTemplate")
     scroll:SetPoint("TOPLEFT", 12, -62)
@@ -298,7 +507,7 @@ local function CreateWindow()
     win.hint:SetJustifyH("LEFT")
 
     function win:Refresh()
-        local text, notes = ns.SimcProfile(ns.db.simcBags, ns.db.simcVault)
+        local text, notes = ns.SimcProfile(ns.db.simcBags, ns.db.simcVault, ns.db.simcOffspec)
         self.text = text
         self.eb:SetText(text)
         self.eb:HighlightText()
@@ -314,3 +523,40 @@ function ns.ShowSimc()
     win:Show()
     win:Refresh()
 end
+
+-- Bonuswürfe aufzeichnen (für "bonus_roll_items" - Raidbots rechnet damit Bonuswurf-Chancen) ------------
+local pendingRoll
+local rollFrame = CreateFrame("Frame")
+rollFrame:RegisterEvent("SPELL_CONFIRMATION_PROMPT")
+rollFrame:RegisterEvent("BONUS_ROLL_RESULT")
+rollFrame:SetScript("OnEvent", function(_, event, ...)
+    if event == "SPELL_CONFIRMATION_PROMPT" then
+        local spellID = ...
+        for _, e in ipairs((GetSpellConfirmationPromptsInfo and GetSpellConfirmationPromptsInfo()) or {}) do
+            if e.spellID == spellID then
+                pendingRoll = { currency = e.currencyID, source = e.displayItemID, context = e.itemContext,
+                                keyLevel = e.treasureContextLevel }
+            end
+        end
+    else
+        local typeIdentifier, itemLink, _, specID = ...
+        if typeIdentifier ~= "item" or not itemLink then return end
+        local p = pendingRoll or {}
+        pendingRoll = nil
+        local context = p.context
+        if not context then
+            local s = itemLink:match("item:([%-%d:]*)")
+            context = s and tonumber((select(12, strsplit(":", s)))) or 0
+        end
+        local spec = (GetLootSpecialization and GetLootSpecialization()) or 0
+        if spec == 0 then spec = specID or 0 end
+        if spec == 0 then spec = GetSpecializationInfo(GetSpecialization() or 1) or 0 end
+        MetaCompassCharDB = MetaCompassCharDB or {}
+        MetaCompassCharDB.bonusRolls = MetaCompassCharDB.bonusRolls or {}
+        table.insert(MetaCompassCharDB.bonusRolls, {
+            season = SeasonID(), spec = spec, currency = p.currency or 0, source = p.source or 0,
+            context = context or 0, keyLevel = p.keyLevel or 0,
+            itemId = tonumber(itemLink:match("item:(%d+)")) or 0,
+        })
+    end
+end)
