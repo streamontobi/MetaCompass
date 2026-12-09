@@ -177,7 +177,7 @@ S[65] = {
         },
         FINGER = {
           id = 8027,
-          item = 0,
+          item = 244017,
           s = 0.55,
           name = "Enchant Ring - Silvermoon's Tenacity |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
         },

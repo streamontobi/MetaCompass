@@ -2729,7 +2729,7 @@ S[270] = {
         },
         FINGER = {
           id = 8025,
-          item = 0,
+          item = 244015,
           s = 0.6,
           name = "Enchant Ring - Silvermoon's Alacrity |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
         },
@@ -3112,7 +3112,7 @@ S[270] = {
           },
           FINGER = {
             id = 8025,
-            item = 0,
+            item = 244015,
             s = 0.87,
             name = "Enchant Ring - Silvermoon's Alacrity |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -3472,7 +3472,7 @@ S[270] = {
           },
           FINGER = {
             id = 8025,
-            item = 0,
+            item = 244015,
             s = 0.81,
             name = "Enchant Ring - Silvermoon's Alacrity |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -3870,7 +3870,7 @@ S[270] = {
           },
           FINGER = {
             id = 8025,
-            item = 0,
+            item = 244015,
             s = 0.87,
             name = "Enchant Ring - Silvermoon's Alacrity |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
