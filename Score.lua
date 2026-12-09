@@ -208,9 +208,17 @@ local function Fulfillment(stats, T)
     return need > 0 and got / need or 0
 end
 
+-- Wartet eine Bewertung auf Itemdaten? Nur dann lohnt ein Neuberechnen, wenn Daten nachkommen.
+-- (Im Auktionshaus lädt das Spiel ständig Itemdaten fremder Items nach - die betreffen uns nicht.)
+local waitingForItems = false
 ns:On("DATA_CHANGED", function() dirty = true; ns:Fire("SCORES_CHANGED") end)
 ns:On("GEAR_CHANGED", function() dirty = true; ns:Fire("SCORES_CHANGED") end)
-ns:On("ITEMS_LOADED", function() for _, c in pairs(cache) do wipe(c.results) end; ns:Fire("SCORES_CHANGED") end)
+ns:On("ITEMS_LOADED", function()
+    if not waitingForItems then return end
+    waitingForItems = false
+    for _, c in pairs(cache) do wipe(c.results) end
+    ns:Fire("SCORES_CHANGED")
+end)
 
 local function Ensure(mode, specID)
     specID = specID or ns.specID
@@ -248,6 +256,7 @@ local function ItemValue(link)
     if not GetItemInfo(link) then
         local id = GetItemInfoInstant(link)
         if id and C_Item.RequestLoadItemDataByID then C_Item.RequestLoadItemDataByID(id) end
+        waitingForItems = true
         return nil
     end
     local s = ReadItemStats(link)
