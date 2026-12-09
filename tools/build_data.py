@@ -1817,11 +1817,11 @@ def make_scroll_resolver(blizz):
         base, tier = _scroll_name(name)
         if not base.lower().startswith("enchant "):
             return 0          # keine Schriftrolle (z. B. Spezialverzauberung ohne Item)
-        key = f"keep|scroll|{base}|{tier}"
+        key = f"keep|scroll2|{base}|{tier}"   # scroll2: alte Einträge (auch gespeicherte Fehlschläge) ignorieren
         if key in found:
             return found[key]
         hit = STORE.get_json(key, 30 * 86400)
-        if hit is not None:
+        if hit:
             found[key] = hit
             return hit
         ids, seen_names = [], []
@@ -1882,8 +1882,7 @@ def fill_scrolls(state):
                     if item:
                         e["item"] = item
                         done += 1
-    if done:
-        log(f"Schriftrollen nachgetragen: {done}")
+    log(f"Schriftrollen nachgetragen: {done}")
 
 
 def write_outputs(state, lua_path, json_path):
