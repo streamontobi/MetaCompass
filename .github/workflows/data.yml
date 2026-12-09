@@ -93,7 +93,7 @@ jobs:
           set -e
           # neue Dateien sichtbar machen; nur das Erzeugungsdatum geändert zählt nicht
           git add -N Data/Specs.lua Data/specs.json Classes 2>/dev/null || true
-          if git diff --quiet -I '^MetaCompassData = { generated = ' -I '^  generated = ' -- Data/Specs.lua \
+          if git diff --quiet -I 'generated = ' -- Data/Specs.lua \
              && git diff --quiet -- Data/specs.json Classes; then
             echo "Keine neuen Daten."
             exit 0
