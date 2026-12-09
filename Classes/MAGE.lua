@@ -182,7 +182,7 @@ S[62] = {
         },
         MAIN_HAND = {
           id = 8689,
-          item = 0,
+          item = 273072,
           s = 0.91,
           name = "Rite of the Hash'ey |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
         },
@@ -494,7 +494,7 @@ S[62] = {
           },
           MAIN_HAND = {
             id = 8689,
-            item = 0,
+            item = 273072,
             s = 0.88,
             name = "Rite of the Hash'ey |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -826,7 +826,7 @@ S[62] = {
           },
           MAIN_HAND = {
             id = 8689,
-            item = 0,
+            item = 273072,
             s = 0.79,
             name = "Rite of the Hash'ey |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -1160,7 +1160,7 @@ S[62] = {
           },
           MAIN_HAND = {
             id = 8689,
-            item = 0,
+            item = 273072,
             s = 0.89,
             name = "Rite of the Hash'ey |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -1724,7 +1724,7 @@ S[63] = {
           },
           MAIN_HAND = {
             id = 8689,
-            item = 0,
+            item = 273072,
             s = 0.77,
             name = "Rite of the Hash'ey |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -2060,7 +2060,7 @@ S[63] = {
           },
           MAIN_HAND = {
             id = 8689,
-            item = 0,
+            item = 273072,
             s = 0.68,
             name = "Rite of the Hash'ey |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -2391,7 +2391,7 @@ S[63] = {
           },
           MAIN_HAND = {
             id = 8689,
-            item = 0,
+            item = 273072,
             s = 0.77,
             name = "Rite of the Hash'ey |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -2601,7 +2601,7 @@ S[64] = {
         },
         MAIN_HAND = {
           id = 8689,
-          item = 0,
+          item = 273072,
           s = 0.63,
           name = "Rite of the Hash'ey |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
         },
@@ -2969,7 +2969,7 @@ S[64] = {
           },
           MAIN_HAND = {
             id = 8689,
-            item = 0,
+            item = 273072,
             s = 0.81,
             name = "Rite of the Hash'ey |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -3372,7 +3372,7 @@ S[64] = {
           },
           MAIN_HAND = {
             id = 8689,
-            item = 0,
+            item = 273072,
             s = 0.78,
             name = "Rite of the Hash'ey |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -3761,7 +3761,7 @@ S[64] = {
           },
           MAIN_HAND = {
             id = 8689,
-            item = 0,
+            item = 273072,
             s = 0.81,
             name = "Rite of the Hash'ey |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
