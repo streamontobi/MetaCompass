@@ -133,7 +133,7 @@ S[577] = {
       ench = {
         HEAD = {
           id = 8017,
-          item = 0,
+          item = 244007,
           s = 0.98,
           name = "Enchant Helm - Empowered Rune of Avoidance |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
         },
@@ -145,7 +145,7 @@ S[577] = {
         },
         CHEST = {
           id = 7987,
-          item = 0,
+          item = 243977,
           s = 1.0,
           name = "Enchant Chest - Mark of the Worldsoul |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
         },
@@ -164,7 +164,7 @@ S[577] = {
         HANDS = { id = 8727, item = 280563, s = 0.2, name = "|cnIQ4:Ancient Hash'ey Battle Art: Falco Strikes|r" },
         FINGER = {
           id = 7967,
-          item = 0,
+          item = 243957,
           s = 0.99,
           name = "Enchant Ring - Eyes of the Eagle |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
         },
@@ -506,7 +506,7 @@ S[577] = {
         ench = {
           HEAD = {
             id = 8017,
-            item = 0,
+            item = 244007,
             s = 0.79,
             name = "Enchant Helm - Empowered Rune of Avoidance |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -518,7 +518,7 @@ S[577] = {
           },
           CHEST = {
             id = 7987,
-            item = 0,
+            item = 243977,
             s = 1.0,
             name = "Enchant Chest - Mark of the Worldsoul |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -536,7 +536,7 @@ S[577] = {
           },
           FINGER = {
             id = 7967,
-            item = 0,
+            item = 243957,
             s = 1.0,
             name = "Enchant Ring - Eyes of the Eagle |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -871,7 +871,7 @@ S[577] = {
         ench = {
           HEAD = {
             id = 8017,
-            item = 0,
+            item = 244007,
             s = 0.85,
             name = "Enchant Helm - Empowered Rune of Avoidance |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -883,7 +883,7 @@ S[577] = {
           },
           CHEST = {
             id = 7987,
-            item = 0,
+            item = 243977,
             s = 1.0,
             name = "Enchant Chest - Mark of the Worldsoul |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -902,7 +902,7 @@ S[577] = {
           HANDS = { id = 8727, item = 280563, s = 0.23, name = "|cnIQ4:Ancient Hash'ey Battle Art: Falco Strikes|r" },
           FINGER = {
             id = 7967,
-            item = 0,
+            item = 243957,
             s = 1.0,
             name = "Enchant Ring - Eyes of the Eagle |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -1269,7 +1269,7 @@ S[577] = {
         ench = {
           HEAD = {
             id = 8017,
-            item = 0,
+            item = 244007,
             s = 0.79,
             name = "Enchant Helm - Empowered Rune of Avoidance |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -1281,7 +1281,7 @@ S[577] = {
           },
           CHEST = {
             id = 7987,
-            item = 0,
+            item = 243977,
             s = 1.0,
             name = "Enchant Chest - Mark of the Worldsoul |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -1299,7 +1299,7 @@ S[577] = {
           },
           FINGER = {
             id = 7967,
-            item = 0,
+            item = 243957,
             s = 1.0,
             name = "Enchant Ring - Eyes of the Eagle |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -1466,19 +1466,19 @@ S[581] = {
       ench = {
         HEAD = {
           id = 7961,
-          item = 0,
+          item = 243951,
           s = 0.8,
           name = "Enchant Helm - Empowered Hex of Leeching |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
         },
         SHOULDER = {
           id = 8031,
-          item = 0,
+          item = 244021,
           s = 0.82,
           name = "Enchant Shoulders - Silvermoon's Mending |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
         },
         CHEST = {
           id = 7987,
-          item = 0,
+          item = 243977,
           s = 0.98,
           name = "Enchant Chest - Mark of the Worldsoul |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
         },
@@ -1490,13 +1490,13 @@ S[581] = {
         },
         FEET = {
           id = 7993,
-          item = 0,
+          item = 243983,
           s = 0.78,
           name = "Enchant Boots - Shaladrassil's Roots |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
         },
         FINGER = {
           id = 7967,
-          item = 0,
+          item = 243957,
           s = 0.91,
           name = "Enchant Ring - Eyes of the Eagle |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
         },
@@ -1835,19 +1835,19 @@ S[581] = {
         ench = {
           HEAD = {
             id = 7961,
-            item = 0,
+            item = 243951,
             s = 0.58,
             name = "Enchant Helm - Empowered Hex of Leeching |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
           SHOULDER = {
             id = 8031,
-            item = 0,
+            item = 244021,
             s = 0.62,
             name = "Enchant Shoulders - Silvermoon's Mending |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
           CHEST = {
             id = 7987,
-            item = 0,
+            item = 243977,
             s = 1.0,
             name = "Enchant Chest - Mark of the Worldsoul |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -1859,13 +1859,13 @@ S[581] = {
           },
           FEET = {
             id = 7993,
-            item = 0,
+            item = 243983,
             s = 0.57,
             name = "Enchant Boots - Shaladrassil's Roots |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
           FINGER = {
             id = 7967,
-            item = 0,
+            item = 243957,
             s = 0.91,
             name = "Enchant Ring - Eyes of the Eagle |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -2221,19 +2221,19 @@ S[581] = {
         ench = {
           HEAD = {
             id = 7961,
-            item = 0,
+            item = 243951,
             s = 0.64,
             name = "Enchant Helm - Empowered Hex of Leeching |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
           SHOULDER = {
             id = 8031,
-            item = 0,
+            item = 244021,
             s = 0.65,
             name = "Enchant Shoulders - Silvermoon's Mending |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
           CHEST = {
             id = 7987,
-            item = 0,
+            item = 243977,
             s = 0.99,
             name = "Enchant Chest - Mark of the Worldsoul |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -2245,13 +2245,13 @@ S[581] = {
           },
           FEET = {
             id = 7993,
-            item = 0,
+            item = 243983,
             s = 0.68,
             name = "Enchant Boots - Shaladrassil's Roots |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
           FINGER = {
             id = 7967,
-            item = 0,
+            item = 243957,
             s = 0.95,
             name = "Enchant Ring - Eyes of the Eagle |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -2610,19 +2610,19 @@ S[581] = {
         ench = {
           HEAD = {
             id = 7961,
-            item = 0,
+            item = 243951,
             s = 0.58,
             name = "Enchant Helm - Empowered Hex of Leeching |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
           SHOULDER = {
             id = 8031,
-            item = 0,
+            item = 244021,
             s = 0.62,
             name = "Enchant Shoulders - Silvermoon's Mending |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
           CHEST = {
             id = 7987,
-            item = 0,
+            item = 243977,
             s = 1.0,
             name = "Enchant Chest - Mark of the Worldsoul |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -2634,13 +2634,13 @@ S[581] = {
           },
           FEET = {
             id = 7993,
-            item = 0,
+            item = 243983,
             s = 0.57,
             name = "Enchant Boots - Shaladrassil's Roots |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
           FINGER = {
             id = 7967,
-            item = 0,
+            item = 243957,
             s = 0.91,
             name = "Enchant Ring - Eyes of the Eagle |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -2820,7 +2820,7 @@ S[1480] = {
       ench = {
         HEAD = {
           id = 8017,
-          item = 0,
+          item = 244007,
           s = 0.94,
           name = "Enchant Helm - Empowered Rune of Avoidance |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
         },
@@ -2832,7 +2832,7 @@ S[1480] = {
         },
         CHEST = {
           id = 7987,
-          item = 0,
+          item = 243977,
           s = 1.0,
           name = "Enchant Chest - Mark of the Worldsoul |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
         },
@@ -2850,7 +2850,7 @@ S[1480] = {
         },
         FINGER = {
           id = 7967,
-          item = 0,
+          item = 243957,
           s = 0.99,
           name = "Enchant Ring - Eyes of the Eagle |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
         },
@@ -3188,7 +3188,7 @@ S[1480] = {
         ench = {
           HEAD = {
             id = 8017,
-            item = 0,
+            item = 244007,
             s = 0.9,
             name = "Enchant Helm - Empowered Rune of Avoidance |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -3200,7 +3200,7 @@ S[1480] = {
           },
           CHEST = {
             id = 7987,
-            item = 0,
+            item = 243977,
             s = 1.0,
             name = "Enchant Chest - Mark of the Worldsoul |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -3218,7 +3218,7 @@ S[1480] = {
           },
           FINGER = {
             id = 7967,
-            item = 0,
+            item = 243957,
             s = 0.99,
             name = "Enchant Ring - Eyes of the Eagle |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -3594,7 +3594,7 @@ S[1480] = {
         ench = {
           HEAD = {
             id = 8017,
-            item = 0,
+            item = 244007,
             s = 0.89,
             name = "Enchant Helm - Empowered Rune of Avoidance |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -3606,7 +3606,7 @@ S[1480] = {
           },
           CHEST = {
             id = 7987,
-            item = 0,
+            item = 243977,
             s = 0.99,
             name = "Enchant Chest - Mark of the Worldsoul |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -3624,7 +3624,7 @@ S[1480] = {
           },
           FINGER = {
             id = 7967,
-            item = 0,
+            item = 243957,
             s = 1.0,
             name = "Enchant Ring - Eyes of the Eagle |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -3997,7 +3997,7 @@ S[1480] = {
         ench = {
           HEAD = {
             id = 8017,
-            item = 0,
+            item = 244007,
             s = 0.9,
             name = "Enchant Helm - Empowered Rune of Avoidance |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -4009,7 +4009,7 @@ S[1480] = {
           },
           CHEST = {
             id = 7987,
-            item = 0,
+            item = 243977,
             s = 1.0,
             name = "Enchant Chest - Mark of the Worldsoul |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -4027,7 +4027,7 @@ S[1480] = {
           },
           FINGER = {
             id = 7967,
-            item = 0,
+            item = 243957,
             s = 0.99,
             name = "Enchant Ring - Eyes of the Eagle |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },

@@ -133,19 +133,19 @@ S[250] = {
       ench = {
         HEAD = {
           id = 7991,
-          item = 0,
+          item = 243981,
           s = 0.67,
           name = "Enchant Helm - Empowered Blessing of Speed |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
         },
         SHOULDER = {
           id = 7973,
-          item = 0,
+          item = 243963,
           s = 0.67,
           name = "Enchant Shoulders - Akil'zon's Swiftness |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
         },
         CHEST = {
           id = 7987,
-          item = 0,
+          item = 243977,
           s = 0.98,
           name = "Enchant Chest - Mark of the Worldsoul |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
         },
@@ -157,13 +157,13 @@ S[250] = {
         },
         FEET = {
           id = 8019,
-          item = 0,
+          item = 244009,
           s = 0.66,
           name = "Enchant Boots - Farstrider's Hunt |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
         },
         FINGER = {
           id = 7967,
-          item = 0,
+          item = 243957,
           s = 0.89,
           name = "Enchant Ring - Eyes of the Eagle |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
         },
@@ -465,19 +465,19 @@ S[250] = {
         ench = {
           HEAD = {
             id = 7991,
-            item = 0,
+            item = 243981,
             s = 0.74,
             name = "Enchant Helm - Empowered Blessing of Speed |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
           SHOULDER = {
             id = 7973,
-            item = 0,
+            item = 243963,
             s = 0.75,
             name = "Enchant Shoulders - Akil'zon's Swiftness |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
           CHEST = {
             id = 7987,
-            item = 0,
+            item = 243977,
             s = 1.0,
             name = "Enchant Chest - Mark of the Worldsoul |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -489,13 +489,13 @@ S[250] = {
           },
           FEET = {
             id = 8019,
-            item = 0,
+            item = 244009,
             s = 0.75,
             name = "Enchant Boots - Farstrider's Hunt |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
           FINGER = {
             id = 7967,
-            item = 0,
+            item = 243957,
             s = 0.93,
             name = "Enchant Ring - Eyes of the Eagle |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -857,19 +857,19 @@ S[250] = {
         ench = {
           HEAD = {
             id = 7991,
-            item = 0,
+            item = 243981,
             s = 0.71,
             name = "Enchant Helm - Empowered Blessing of Speed |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
           SHOULDER = {
             id = 7973,
-            item = 0,
+            item = 243963,
             s = 0.67,
             name = "Enchant Shoulders - Akil'zon's Swiftness |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
           CHEST = {
             id = 7987,
-            item = 0,
+            item = 243977,
             s = 0.97,
             name = "Enchant Chest - Mark of the Worldsoul |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -881,13 +881,13 @@ S[250] = {
           },
           FEET = {
             id = 8019,
-            item = 0,
+            item = 244009,
             s = 0.71,
             name = "Enchant Boots - Farstrider's Hunt |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
           FINGER = {
             id = 7967,
-            item = 0,
+            item = 243957,
             s = 0.8,
             name = "Enchant Ring - Eyes of the Eagle |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -1220,19 +1220,19 @@ S[250] = {
         ench = {
           HEAD = {
             id = 7991,
-            item = 0,
+            item = 243981,
             s = 0.74,
             name = "Enchant Helm - Empowered Blessing of Speed |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
           SHOULDER = {
             id = 7973,
-            item = 0,
+            item = 243963,
             s = 0.75,
             name = "Enchant Shoulders - Akil'zon's Swiftness |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
           CHEST = {
             id = 7987,
-            item = 0,
+            item = 243977,
             s = 1.0,
             name = "Enchant Chest - Mark of the Worldsoul |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -1244,13 +1244,13 @@ S[250] = {
           },
           FEET = {
             id = 8019,
-            item = 0,
+            item = 244009,
             s = 0.75,
             name = "Enchant Boots - Farstrider's Hunt |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
           FINGER = {
             id = 7967,
-            item = 0,
+            item = 243957,
             s = 0.93,
             name = "Enchant Ring - Eyes of the Eagle |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -1382,7 +1382,7 @@ S[251] = {
       ench = {
         HEAD = {
           id = 8017,
-          item = 0,
+          item = 244007,
           s = 0.6,
           name = "Enchant Helm - Empowered Rune of Avoidance |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
         },
@@ -1394,7 +1394,7 @@ S[251] = {
         },
         CHEST = {
           id = 7987,
-          item = 0,
+          item = 243977,
           s = 0.98,
           name = "Enchant Chest - Mark of the Worldsoul |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
         },
@@ -1412,7 +1412,7 @@ S[251] = {
         },
         FINGER = {
           id = 7967,
-          item = 0,
+          item = 243957,
           s = 0.97,
           name = "Enchant Ring - Eyes of the Eagle |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
         },
@@ -1685,19 +1685,19 @@ S[251] = {
         ench = {
           HEAD = {
             id = 7991,
-            item = 0,
+            item = 243981,
             s = 0.56,
             name = "Enchant Helm - Empowered Blessing of Speed |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
           SHOULDER = {
             id = 7973,
-            item = 0,
+            item = 243963,
             s = 0.54,
             name = "Enchant Shoulders - Akil'zon's Swiftness |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
           CHEST = {
             id = 7987,
-            item = 0,
+            item = 243977,
             s = 0.99,
             name = "Enchant Chest - Mark of the Worldsoul |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -1709,13 +1709,13 @@ S[251] = {
           },
           FEET = {
             id = 8019,
-            item = 0,
+            item = 244009,
             s = 0.57,
             name = "Enchant Boots - Farstrider's Hunt |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
           FINGER = {
             id = 7967,
-            item = 0,
+            item = 243957,
             s = 0.97,
             name = "Enchant Ring - Eyes of the Eagle |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -2005,19 +2005,19 @@ S[251] = {
         ench = {
           HEAD = {
             id = 7991,
-            item = 0,
+            item = 243981,
             s = 0.52,
             name = "Enchant Helm - Empowered Blessing of Speed |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
           SHOULDER = {
             id = 7973,
-            item = 0,
+            item = 243963,
             s = 0.55,
             name = "Enchant Shoulders - Akil'zon's Swiftness |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
           CHEST = {
             id = 7987,
-            item = 0,
+            item = 243977,
             s = 0.99,
             name = "Enchant Chest - Mark of the Worldsoul |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -2029,13 +2029,13 @@ S[251] = {
           },
           FEET = {
             id = 8019,
-            item = 0,
+            item = 244009,
             s = 0.54,
             name = "Enchant Boots - Farstrider's Hunt |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
           FINGER = {
             id = 7967,
-            item = 0,
+            item = 243957,
             s = 0.99,
             name = "Enchant Ring - Eyes of the Eagle |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -2357,19 +2357,19 @@ S[251] = {
         ench = {
           HEAD = {
             id = 7991,
-            item = 0,
+            item = 243981,
             s = 0.56,
             name = "Enchant Helm - Empowered Blessing of Speed |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
           SHOULDER = {
             id = 7973,
-            item = 0,
+            item = 243963,
             s = 0.54,
             name = "Enchant Shoulders - Akil'zon's Swiftness |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
           CHEST = {
             id = 7987,
-            item = 0,
+            item = 243977,
             s = 0.99,
             name = "Enchant Chest - Mark of the Worldsoul |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -2381,13 +2381,13 @@ S[251] = {
           },
           FEET = {
             id = 8019,
-            item = 0,
+            item = 244009,
             s = 0.57,
             name = "Enchant Boots - Farstrider's Hunt |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
           FINGER = {
             id = 7967,
-            item = 0,
+            item = 243957,
             s = 0.97,
             name = "Enchant Ring - Eyes of the Eagle |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -2528,7 +2528,7 @@ S[252] = {
       ench = {
         HEAD = {
           id = 8017,
-          item = 0,
+          item = 244007,
           s = 0.63,
           name = "Enchant Helm - Empowered Rune of Avoidance |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
         },
@@ -2540,7 +2540,7 @@ S[252] = {
         },
         CHEST = {
           id = 7987,
-          item = 0,
+          item = 243977,
           s = 0.95,
           name = "Enchant Chest - Mark of the Worldsoul |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
         },
@@ -2558,7 +2558,7 @@ S[252] = {
         },
         FINGER = {
           id = 7967,
-          item = 0,
+          item = 243957,
           s = 0.93,
           name = "Enchant Ring - Eyes of the Eagle |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
         },
@@ -2867,19 +2867,19 @@ S[252] = {
         ench = {
           HEAD = {
             id = 7991,
-            item = 0,
+            item = 243981,
             s = 0.61,
             name = "Enchant Helm - Empowered Blessing of Speed |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
           SHOULDER = {
             id = 7973,
-            item = 0,
+            item = 243963,
             s = 0.56,
             name = "Enchant Shoulders - Akil'zon's Swiftness |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
           CHEST = {
             id = 7987,
-            item = 0,
+            item = 243977,
             s = 1.0,
             name = "Enchant Chest - Mark of the Worldsoul |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -2891,13 +2891,13 @@ S[252] = {
           },
           FEET = {
             id = 8019,
-            item = 0,
+            item = 244009,
             s = 0.61,
             name = "Enchant Boots - Farstrider's Hunt |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
           FINGER = {
             id = 7967,
-            item = 0,
+            item = 243957,
             s = 1.0,
             name = "Enchant Ring - Eyes of the Eagle |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -3197,19 +3197,19 @@ S[252] = {
         ench = {
           HEAD = {
             id = 7991,
-            item = 0,
+            item = 243981,
             s = 0.46,
             name = "Enchant Helm - Empowered Blessing of Speed |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
           SHOULDER = {
             id = 7973,
-            item = 0,
+            item = 243963,
             s = 0.48,
             name = "Enchant Shoulders - Akil'zon's Swiftness |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
           CHEST = {
             id = 7987,
-            item = 0,
+            item = 243977,
             s = 0.98,
             name = "Enchant Chest - Mark of the Worldsoul |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -3221,13 +3221,13 @@ S[252] = {
           },
           FEET = {
             id = 8019,
-            item = 0,
+            item = 244009,
             s = 0.54,
             name = "Enchant Boots - Farstrider's Hunt |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
           FINGER = {
             id = 7967,
-            item = 0,
+            item = 243957,
             s = 0.98,
             name = "Enchant Ring - Eyes of the Eagle |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -3532,19 +3532,19 @@ S[252] = {
         ench = {
           HEAD = {
             id = 7991,
-            item = 0,
+            item = 243981,
             s = 0.61,
             name = "Enchant Helm - Empowered Blessing of Speed |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
           SHOULDER = {
             id = 7973,
-            item = 0,
+            item = 243963,
             s = 0.56,
             name = "Enchant Shoulders - Akil'zon's Swiftness |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
           CHEST = {
             id = 7987,
-            item = 0,
+            item = 243977,
             s = 1.0,
             name = "Enchant Chest - Mark of the Worldsoul |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
@@ -3556,13 +3556,13 @@ S[252] = {
           },
           FEET = {
             id = 8019,
-            item = 0,
+            item = 244009,
             s = 0.61,
             name = "Enchant Boots - Farstrider's Hunt |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
           FINGER = {
             id = 7967,
-            item = 0,
+            item = 243957,
             s = 1.0,
             name = "Enchant Ring - Eyes of the Eagle |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a",
           },
