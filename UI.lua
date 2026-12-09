@@ -8,6 +8,15 @@ function ns.ClassColor()
     return 0.2, 0.6, 1
 end
 
+-- Fenstergröße aus den Optionen (1 = 100 % = ursprüngliche Größe); folgt Änderungen sofort
+function ns.UseScale(frame, key)
+    local function apply()
+        if frame and ns.db then frame:SetScale(ns.db[key] or 1) end
+    end
+    apply()
+    ns:On("SCALE_CHANGED", apply)
+end
+
 -- flacher, moderner Button mit Hover und Aktiv-Zustand
 function ns.FlatButton(parent, text, w, h)
     local b = CreateFrame("Button", nil, parent)

@@ -4,7 +4,8 @@ local L = ns.L
 MetaCompass = ns -- öffentliche API, z. B. für Stashwise: MetaCompass.GetUpgrade(itemLink), MetaCompass.ApplyIcon(button, itemLink)
 
 local DEFAULTS = { mode = "auto", tooltip = true, icons = true, panel = true, shopping = true,
-                   simcBags = true, simcVault = true, simcOffspec = false }
+                   simcBags = true, simcVault = true, simcOffspec = false,
+                   scaleStat = 1, scaleTalent = 1, scaleShop = 1, scaleSimc = 1 }
 
 -- kleines Callback-System -------------------------------------------------------
 local listeners = {}

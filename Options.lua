@@ -55,6 +55,29 @@ local function Choice(parent, key, options, y, event)
     return dd
 end
 
+-- Schieberegler für die Fenstergröße: 60 % bis 160 %, Standard 100 % (= ursprüngliche Größe)
+local SCALE_MIN, SCALE_MAX, SCALE_STEP = 0.6, 1.6, 0.05
+local function ScaleSlider(parent, key, text, y)
+    Label(parent, text, y)
+    local s = CreateFrame("Slider", nil, parent, "MinimalSliderWithSteppersTemplate")
+    s:SetPoint("TOPLEFT", 260, y + 4)
+    s:SetWidth(240)
+    local fmt = {}
+    if MinimalSliderWithSteppersMixin and MinimalSliderWithSteppersMixin.Label then
+        fmt[MinimalSliderWithSteppersMixin.Label.Right] = function(v) return ("%d %%"):format(v * 100 + 0.5) end
+    end
+    local steps = math.floor((SCALE_MAX - SCALE_MIN) / SCALE_STEP + 0.5)
+    s:Init(ns.db[key] or 1, SCALE_MIN, SCALE_MAX, steps, fmt)
+    s:RegisterCallback(MinimalSliderWithSteppersMixin.Event.OnValueChanged, function(_, v)
+        v = math.floor(v / SCALE_STEP + 0.5) * SCALE_STEP
+        if math.abs((ns.db[key] or 1) - v) < 0.001 then return end
+        ns.db[key] = v
+        ns:Fire("SCALE_CHANGED")
+    end, s)
+    s.Refresh = function() s:SetValue(ns.db[key] or 1) end
+    return s
+end
+
 -- Specs der aktuell gespielten Klasse; der aktive Spec ist immer an
 local function ClassSpecs()
     local out = {}
@@ -135,9 +158,25 @@ function ns.RegisterOptions()
     Checkbox(page, "panel", L.OPT_PANEL, -320)
     Checkbox(page, "shopping", L.OPT_SHOPPING, -348)
 
+    Header(page, L.OPT_SCALE_HEAD, -388)
+    local sliders = {
+        ScaleSlider(page, "scaleStat", L.OPT_SCALE_STAT, -416),
+        ScaleSlider(page, "scaleTalent", L.OPT_SCALE_TALENT, -446),
+        ScaleSlider(page, "scaleShop", L.OPT_SCALE_SHOP, -476),
+        ScaleSlider(page, "scaleSimc", L.OPT_SCALE_SIMC, -506),
+    }
+    local reset = ns.FlatButton(page, L.OPT_SCALE_RESET, 120, 20)
+    reset:SetPoint("TOPLEFT", 260, -538)
+    reset:SetScript("OnClick", function()
+        for _, k in ipairs({ "scaleStat", "scaleTalent", "scaleShop", "scaleSimc" }) do ns.db[k] = 1 end
+        for _, s in ipairs(sliders) do s.Refresh() end
+        ns:Fire("SCALE_CHANGED")
+    end)
+
     page:SetScript("OnShow", function()
         specDD:GenerateMenu()
         specDD.RefreshSummary()
+        for _, s in ipairs(sliders) do s.Refresh() end
     end)
 
     local cat = Settings.RegisterCanvasLayoutCategory(page, "MetaCompass")

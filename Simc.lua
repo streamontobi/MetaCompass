@@ -412,6 +412,7 @@ local win
 local function CreateWindow()
     local r, g, b = ns.ClassColor()
     win = CreateFrame("Frame", "MetaCompassSimcFrame", UIParent, "BackdropTemplate")
+    ns.UseScale(win, "scaleSimc")
     win:SetSize(600, 460)
     win:SetPoint("CENTER")
     win:SetFrameStrata("DIALOG")

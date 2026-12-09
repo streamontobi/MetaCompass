@@ -129,6 +129,7 @@ end
 local function Build()
     local r, g, b = ns.ClassColor()
     panel = CreateFrame("Frame", "MetaCompassStatPanel", PaperDollFrame, "BackdropTemplate")
+    ns.UseScale(panel, "scaleStat")
     panel:SetWidth(W)
     panel:SetPoint("TOPLEFT", CharacterFrame, "TOPRIGHT", 6, -24)
     panel:SetFrameStrata("HIGH")

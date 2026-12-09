@@ -215,6 +215,7 @@ end
 local function CreateUI()
     local r, g, b = ns.ClassColor()
     frame = CreateFrame("Frame", "MetaCompassShoppingList", AuctionHouseFrame, "BackdropTemplate")
+    ns.UseScale(frame, "scaleShop")
     frame:SetWidth(W)
     frame:SetPoint("TOPLEFT", AuctionHouseFrame, "TOPRIGHT", 4, -24)
     frame:SetFrameStrata("HIGH")

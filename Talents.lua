@@ -383,6 +383,7 @@ local W = 232
 local function Build()
     local tf = TF()
     panel = CreateFrame("Frame", "MetaCompassTalentPanel", tf, "BackdropTemplate")
+    ns.UseScale(panel, "scaleTalent")
     panel:SetSize(W, 200)
     -- über dem Talentbaum, damit die Klicks nicht von dessen Ebenen geschluckt werden
     panel:SetFrameStrata("HIGH")
