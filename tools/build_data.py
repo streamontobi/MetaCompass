@@ -1810,6 +1810,14 @@ def _scroll_name(name):
     return clean.strip(), (int(tier.group(1)) if tier else None)
 
 
+def _norm(s):
+    """Namen vergleichbar machen: Apostroph-Varianten gleich, Groß/klein egal."""
+    return (s or "").replace("\u2019", "'").replace("`", "'").strip().lower()
+
+
+STOP_WORDS = {"of", "the", "and", "a", "an", "to", "enchant"}
+
+
 def make_scroll_resolver(blizz):
     found = {}
 
@@ -1843,17 +1851,22 @@ def make_scroll_resolver(blizz):
                     nm = (data.get("name") or {})
                     nm = nm.get("en_US") if isinstance(nm, dict) else nm
                     out.append((data.get("id"), (nm or "").strip()))
-                if any(n.lower() == base.lower() for _, n in out) or page >= (d or {}).get("pageCount", 1):
+                if any(_norm(n) == _norm(base) for _, n in out) or page >= (d or {}).get("pageCount", 1):
                     break
             return out
 
         try:
             # 1. ganzer Name, 2. nur der Teil nach "Enchant Helm - " (falls die Suche Bindestriche nicht mag)
-            terms = [base] + ([base.split(" - ", 1)[1]] if " - " in base else [])
+            # Die Suche verknüpft Wörter mit "oder": "of the" passt auf Tausende Items. Deshalb zusätzlich
+            # nur mit den markantesten Wörtern suchen (längste zuerst, ohne Füllwörter).
+            words = sorted({w for w in re.findall(r"[\w'\u2019]+", base.split(" - ", 1)[-1])
+                            if len(w) >= 4 and w.lower() not in STOP_WORDS}, key=len, reverse=True)
+            terms = [base] + ([base.split(" - ", 1)[1]] if " - " in base else []) + words[:2]
             for term in terms:
                 res = search(term)
-                seen_names += [n for _, n in res[:5]]
-                ids = sorted({i for i, n in res if i and n.lower() == base.lower()})
+                if not seen_names:
+                    seen_names += [n for _, n in res[:5]]
+                ids = sorted({i for i, n in res if i and _norm(n) == _norm(base)})
                 if ids:
                     break
         except requests.RequestException as e:
