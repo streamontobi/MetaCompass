@@ -1829,7 +1829,7 @@ def make_scroll_resolver(blizz):
         def search(term):
             d = cached_get(f"https://{blizz.region}.api.blizzard.com/data/wow/search/item",
                            params={"namespace": f"static-{blizz.region}", "name.en_US": term,
-                                   "orderby": "id", "_pageSize": 100},
+                                   "orderby": "id:desc", "_pageSize": 100},  # neueste Items zuerst
                            headers={"Authorization": f"Bearer {blizz.token}"}, limiter=blizz.limiter)
             out = []
             for r in (d or {}).get("results") or []:
