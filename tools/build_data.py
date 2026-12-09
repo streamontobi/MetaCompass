@@ -1612,6 +1612,8 @@ def main():
     log(f"Cache: {db} ({db.stat().st_size / 1e6:.0f} MB)")
 
     blizz = Blizzard(a.region)
+    global SCROLL_RESOLVER
+    SCROLL_RESOLVER = make_scroll_resolver(blizz)
     prof = Profiles(blizz, a.region)
     # nach Klasse und Spec sortiert: Death Knight Blood, Death Knight Frost, ... Warrior Protection
     specs = sorted(blizz.specs(), key=lambda s: (s["class"], s["spec"]))
@@ -1792,10 +1794,87 @@ def _write(path, text):
     tmp.replace(path)  # erst komplett schreiben, dann ersetzen: bei Abbruch nie halbe Datei
 
 
+# --------------------------------------------------------------------------- Verzauberungs-Schriftrollen
+# Die Blizzard-Profile nennen bei vielen Verzauberungen keine Schriftrolle (item = 0), nur den Namen,
+# z. B. "Enchant Helm - Empowered Rune of Avoidance |A:...Quality-12-Tier2...|a". Die Einkaufsliste im
+# Spiel braucht aber die Item-ID der Schriftrolle -> über die Blizzard-Itemsuche nachschlagen.
+SCROLL_RESOLVER = None   # wird in main() gesetzt (braucht den Blizzard-Zugang)
+
+
+def _scroll_name(name):
+    """-> (reiner Name, Qualitätsstufe oder None)."""
+    tier = re.search(r"Tier(\d+)", name or "")
+    clean = re.sub(r"\|A:[^|]*\|a", "", name or "")
+    clean = re.sub(r"\|c[nN]?[^:|]*:", "", clean).replace("|r", "")
+    clean = re.sub(r"\|c[0-9a-fA-F]{8}", "", clean)
+    return clean.strip(), (int(tier.group(1)) if tier else None)
+
+
+def make_scroll_resolver(blizz):
+    found = {}
+
+    def resolve(name):
+        base, tier = _scroll_name(name)
+        if not base.lower().startswith("enchant "):
+            return 0          # keine Schriftrolle (z. B. Spezialverzauberung ohne Item)
+        key = f"keep|scroll|{base}|{tier}"
+        if key in found:
+            return found[key]
+        hit = STORE.get_json(key, 30 * 86400)
+        if hit is not None:
+            found[key] = hit
+            return hit
+        ids = []
+        try:
+            d = cached_get(f"https://{blizz.region}.api.blizzard.com/data/wow/search/item",
+                           params={"namespace": f"static-{blizz.region}", "name.en_US": base,
+                                   "orderby": "id", "_pageSize": 50},
+                           headers={"Authorization": f"Bearer {blizz.token}"}, limiter=blizz.limiter)
+            for r in (d or {}).get("results") or []:
+                data = r.get("data") or {}
+                if ((data.get("name") or {}).get("en_US") or "").strip().lower() == base.lower():
+                    ids.append(data["id"])
+        except requests.RequestException as e:
+            log(f"  Schriftrolle '{base}': Suche fehlgeschlagen ({e})")
+            return 0
+        ids.sort()
+        # gleiche Schriftrolle in mehreren Qualitätsstufen = aufeinanderfolgende IDs (Stufe 1, 2, ...)
+        item = 0
+        if ids:
+            item = ids[min(tier, len(ids)) - 1] if tier else ids[-1]
+        STORE.put_json(key, item)
+        found[key] = item
+        if not item:
+            log(f"  Schriftrolle '{base}': nicht gefunden")
+        return item
+    return resolve
+
+
+def fill_scrolls(state):
+    """Fehlende Schriftrollen-IDs (item = 0) in allen Meta-Verzauberungen nachtragen."""
+    if not SCROLL_RESOLVER:
+        return
+    done = 0
+    for spec in state.get("specs", {}).values():
+        blocks = [(spec.get("mplus") or {}).get("all")]
+        for k in ("pool", "mythic", "heroic"):
+            blocks.append(((spec.get("raid") or {}).get(k) or {}).get("all"))
+        for b in blocks:
+            for e in ((b or {}).get("ench") or {}).values():
+                if not e.get("item") and e.get("name"):
+                    item = SCROLL_RESOLVER(e["name"])
+                    if item:
+                        e["item"] = item
+                        done += 1
+    if done:
+        log(f"Schriftrollen nachgetragen: {done}")
+
+
 def write_outputs(state, lua_path, json_path):
     """Data/specs.json (Zwischenstand), Data/Specs.lua (nur Kopf) und je Klasse eine Datei
     Classes/<KLASSE>.lua im Haupt-Addon. Jede Klassen-Datei bricht bei fremden Klassen in der ersten
     Zeile ab - im Speicher landet so nur die eigene Klasse, alles bleibt in EINEM Addon-Ordner."""
+    fill_scrolls(state)
     state["generated"] = dt.date.today().isoformat()
     _write(json_path, json.dumps(state, ensure_ascii=False, separators=(",", ":")))
     root = Path(lua_path).resolve().parent.parent
