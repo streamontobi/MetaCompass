@@ -1824,16 +1824,30 @@ def make_scroll_resolver(blizz):
         if hit is not None:
             found[key] = hit
             return hit
-        ids = []
-        try:
+        ids, seen_names = [], []
+
+        def search(term):
             d = cached_get(f"https://{blizz.region}.api.blizzard.com/data/wow/search/item",
-                           params={"namespace": f"static-{blizz.region}", "name.en_US": base,
-                                   "orderby": "id", "_pageSize": 50},
+                           params={"namespace": f"static-{blizz.region}", "name.en_US": term,
+                                   "orderby": "id", "_pageSize": 100},
                            headers={"Authorization": f"Bearer {blizz.token}"}, limiter=blizz.limiter)
+            out = []
             for r in (d or {}).get("results") or []:
                 data = r.get("data") or {}
-                if ((data.get("name") or {}).get("en_US") or "").strip().lower() == base.lower():
-                    ids.append(data["id"])
+                nm = (data.get("name") or {})
+                nm = nm.get("en_US") if isinstance(nm, dict) else nm
+                out.append((data.get("id"), (nm or "").strip()))
+            return out
+
+        try:
+            # 1. ganzer Name, 2. nur der Teil nach "Enchant Helm - " (falls die Suche Bindestriche nicht mag)
+            short = base.split(" - ", 1)[1] if " - " in base else base
+            for term in (base, short):
+                res = search(term)
+                seen_names += [n for _, n in res[:5]]
+                ids = sorted({i for i, n in res if i and n.lower() == base.lower()})
+                if ids:
+                    break
         except requests.RequestException as e:
             log(f"  Schriftrolle '{base}': Suche fehlgeschlagen ({e})")
             return 0
@@ -1842,10 +1856,12 @@ def make_scroll_resolver(blizz):
         item = 0
         if ids:
             item = ids[min(tier, len(ids)) - 1] if tier else ids[-1]
-        STORE.put_json(key, item)
+        if item:
+            STORE.put_json(key, item)   # Treffer bleiben 30 Tage gemerkt, Fehlschläge nicht
         found[key] = item
         if not item:
-            log(f"  Schriftrolle '{base}': nicht gefunden")
+            log(f"  Schriftrolle '{base}': nicht gefunden - Blizzard lieferte: "
+                + (", ".join(seen_names[:6]) if seen_names else "keine Treffer"))
         return item
     return resolve
 
