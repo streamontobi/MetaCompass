@@ -5,3 +5,8 @@ ignore:
   - README.md
   - VERSION
   - Data/specs.json
+  - CHANGELOG.md
+
+manual-changelog:
+  filename: CHANGELOG-release.md
+  markup-type: markdown
