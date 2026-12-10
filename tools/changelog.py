@@ -122,8 +122,11 @@ def data_lines(last, tag, today):
 def main():
     tag = sys.argv[1]
     today = dt.date.today().isoformat()
-    last = git("describe", "--tags", "--abbrev=0", "--match", "v*", f"{tag}^")
-    files = git("diff", "--name-only", last, tag).splitlines() if last else []
+    # Der Tag wird erst nach dem Changelog gesetzt - bis dahin ist der neue Stand HEAD
+    ref = tag if git("rev-parse", "-q", "--verify", f"refs/tags/{tag}") else "HEAD"
+    last = git("describe", "--tags", "--abbrev=0", "--match", "v*", f"{ref}^" if ref != "HEAD" else "HEAD")
+    tag_ref = ref
+    files = git("diff", "--name-only", last, tag_ref).splitlines() if last else []
     data = any(f.startswith(DATA_DIRS) for f in files) or not last
     code = any(not f.startswith(NOT_CODE) for f in files)
 
@@ -131,14 +134,14 @@ def main():
     m = re.search(r"^## Unreleased[^\n]*\n(.*?)(?=^## |\Z)", text, re.S | re.M)
     body = m.group(1).strip() if m else ""
     en, de = split_lang(body)
-    ce, cd = commit_notes(last, tag)
+    ce, cd = commit_notes(last, tag_ref)
     en, de = en + [x for x in ce if x not in en], de + [x for x in cd if x not in de]
 
     if not en and code:
         en = ["- Small improvements and fixes"]
         de = ["- Kleine Verbesserungen und Fehlerbehebungen"]
     if data:
-        line_en, line_de = data_lines(last, tag, today)
+        line_en, line_de = data_lines(last, tag_ref, today)
         en.append(line_en)
         de.append(line_de)
 
