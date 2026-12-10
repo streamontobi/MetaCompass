@@ -145,6 +145,10 @@ def main():
         en.append(line_en)
         de.append(line_de)
 
+    if not en:  # nie einen leeren Changelog veröffentlichen
+        en = ["- Maintenance update"]
+        de = ["- Wartungsupdate"]
+
     OUT.write_text(f"# MetaCompass {tag}\n\n### English\n" + "\n".join(en)
                    + "\n\n### Deutsch\n" + "\n".join(de or en) + "\n", "utf-8")
 
