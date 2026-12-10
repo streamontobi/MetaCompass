@@ -2,6 +2,8 @@
 """
 MetaCompass - Changelog für einen Release
 Erzeugt CHANGELOG-release.md (das zeigt CurseForge als Changelog der Datei an):
+  - die Commit-Nachrichten seit dem letzten Release, die beim Hochladen eingetragen wurden
+    ("Englisch || Deutsch"; GitHubs Standardtexte wie "Add files via upload" werden übersprungen)
   - die Einträge aus dem Abschnitt "## Unreleased" in CHANGELOG.md (Englisch + Deutsch)
   - automatisch eine Zeile "Datenupdate", wenn sich seit dem letzten Release Daten geändert haben
 Danach wird "## Unreleased" in CHANGELOG.md zur neuen Version umbenannt (der Workflow committet das).
@@ -39,6 +41,31 @@ def split_lang(body):
     return en, de
 
 
+# GitHubs Standardtexte und Bot-Commits zählen nicht als Changelog-Eintrag
+SKIP = re.compile(r"^(Add files via upload|Update [^ ]+|Create [^ ]+|Delete [^ ]+|Rename .*|Merge .*|"
+                  r"Daten \d{4}-.*|Changelog v.*|Initial commit)$", re.I)
+BOTS = ("metacompass-bot", "github-actions")
+
+
+def commit_notes(last, tag):
+    """Commit-Nachrichten seit dem letzten Release -> (englisch, deutsch)."""
+    if not last:
+        return [], []
+    en, de, seen = [], [], set()
+    raw = git("log", "--reverse", "--format=%an%x1f%s", f"{last}..{tag}")
+    for line in raw.splitlines():
+        author, _, msg = line.partition("\x1f")
+        msg = msg.strip()
+        if not msg or SKIP.match(msg) or any(b in author.lower() for b in BOTS) or msg.lower() in seen:
+            continue
+        seen.add(msg.lower())
+        e, _, d = msg.partition("||")
+        e, d = e.strip(), (d.strip() or e.strip())
+        en.append("- " + e)
+        de.append("- " + d)
+    return en, de
+
+
 def main():
     tag = sys.argv[1]
     today = dt.date.today().isoformat()
@@ -51,6 +78,8 @@ def main():
     m = re.search(r"^## Unreleased[^\n]*\n(.*?)(?=^## |\Z)", text, re.S | re.M)
     body = m.group(1).strip() if m else ""
     en, de = split_lang(body)
+    ce, cd = commit_notes(last, tag)
+    en, de = en + [x for x in ce if x not in en], de + [x for x in cd if x not in de]
 
     if not en and code:
         en = ["- Small improvements and fixes"]
@@ -62,11 +91,15 @@ def main():
     OUT.write_text(f"# MetaCompass {tag}\n\n### English\n" + "\n".join(en)
                    + "\n\n### Deutsch\n" + "\n".join(de or en) + "\n", "utf-8")
 
-    # Einträge sind veröffentlicht: "Unreleased" wird zur Version, darüber ein neuer leerer Abschnitt
-    if m and body:
-        new = f"## Unreleased\n\n## {tag} ({today})\n\n{body}\n\n"
-        LOG.write_text(text[:m.start()] + new + text[m.end():].lstrip("\n"), "utf-8")
-        print("CHANGELOG.md aktualisiert")
+    # Version in CHANGELOG.md festhalten (alle Einträge dieser Version) und "Unreleased" leeren
+    section = (f"## {tag} ({today})\n\n### English\n" + "\n".join(en)
+               + "\n\n### Deutsch\n" + "\n".join(de or en) + "\n\n")
+    if m:
+        text = text[:m.start()] + "## Unreleased\n\n" + section + text[m.end():].lstrip("\n")
+    else:
+        text = text.rstrip("\n") + "\n\n## Unreleased\n\n" + section
+    LOG.write_text(text, "utf-8")
+    print("CHANGELOG.md aktualisiert")
     print(OUT.read_text("utf-8"))
 
 
