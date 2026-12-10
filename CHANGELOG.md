@@ -9,9 +9,10 @@ Reine Datenupdates brauchen keinen Eintrag, die Zeile dazu entsteht automatisch.
 ## v1.16 (2026-12-10)
 
 ### English
-
+- Maintenance update
 
 ### Deutsch
+- Wartungsupdate
 
 
 ## v1.15 (2026-12-10)
