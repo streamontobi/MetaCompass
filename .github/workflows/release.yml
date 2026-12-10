@@ -52,7 +52,8 @@ jobs:
             fi
           fi
           LAST=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
-          if [ -n "$LAST" ] && git diff --quiet "$LAST" HEAD -- . ':(exclude)Data/specs.json' ':(exclude)CHANGELOG.md'; then
+          if [ -n "$LAST" ] && git diff --quiet "$LAST" HEAD -- . ':(exclude)Data/specs.json' ':(exclude)CHANGELOG.md' \
+               ':(exclude)tools' ':(exclude).github' ':(exclude)README.md'; then
             echo "Nichts Neues seit $LAST - kein Release."
             echo "go=false" >> "$GITHUB_OUTPUT"
           else
