@@ -11,6 +11,7 @@ Danach wird "## Unreleased" in CHANGELOG.md zur neuen Version umbenannt (der Wor
 Aufruf: python3 tools/changelog.py v1.14
 """
 import datetime as dt
+import json
 import re
 import subprocess
 import sys
@@ -66,6 +67,58 @@ def commit_notes(last, tag):
     return en, de
 
 
+# Spec-ID -> Klasse (wie in build_data.py) und Klassennamen für den Changelog
+CLASS_OF = {
+    250: "DEATHKNIGHT", 251: "DEATHKNIGHT", 252: "DEATHKNIGHT", 577: "DEMONHUNTER", 581: "DEMONHUNTER",
+    1480: "DEMONHUNTER", 102: "DRUID", 103: "DRUID", 104: "DRUID", 105: "DRUID", 1467: "EVOKER",
+    1468: "EVOKER", 1473: "EVOKER", 253: "HUNTER", 254: "HUNTER", 255: "HUNTER", 62: "MAGE", 63: "MAGE",
+    64: "MAGE", 268: "MONK", 269: "MONK", 270: "MONK", 65: "PALADIN", 66: "PALADIN", 70: "PALADIN",
+    256: "PRIEST", 257: "PRIEST", 258: "PRIEST", 259: "ROGUE", 260: "ROGUE", 261: "ROGUE", 262: "SHAMAN",
+    263: "SHAMAN", 264: "SHAMAN", 265: "WARLOCK", 266: "WARLOCK", 267: "WARLOCK", 71: "WARRIOR",
+    72: "WARRIOR", 73: "WARRIOR",
+}
+NAMES = {  # (Englisch, Deutsch)
+    "DEATHKNIGHT": ("Death Knight", "Todesritter"), "DEMONHUNTER": ("Demon Hunter", "Dämonenjäger"),
+    "DRUID": ("Druid", "Druide"), "EVOKER": ("Evoker", "Rufer"), "HUNTER": ("Hunter", "Jäger"),
+    "MAGE": ("Mage", "Magier"), "MONK": ("Monk", "Mönch"), "PALADIN": ("Paladin", "Paladin"),
+    "PRIEST": ("Priest", "Priester"), "ROGUE": ("Rogue", "Schurke"), "SHAMAN": ("Shaman", "Schamane"),
+    "WARLOCK": ("Warlock", "Hexenmeister"), "WARRIOR": ("Warrior", "Krieger"),
+}
+
+
+def data_lines(last, tag, today):
+    """Datenzeile: welche Klassen in M+ und im Raid neue Daten haben."""
+    def load(ref):
+        try:
+            return json.loads(git("show", f"{ref}:Data/specs.json") or "{}").get("specs", {})
+        except ValueError:
+            return {}
+    old, new = (load(last) if last else {}), load(tag)
+    changed = {"mplus": set(), "raid": set()}
+    for sid, spec in new.items():
+        tok = CLASS_OF.get(int(sid))
+        for part in changed:
+            if tok and json.dumps(spec.get(part), sort_keys=True) != json.dumps((old.get(sid) or {}).get(part),
+                                                                               sort_keys=True):
+                changed[part].add(tok)
+    def names(toks, lang):
+        if len(toks) >= len(NAMES):
+            return "all classes" if lang == 0 else "alle Klassen"
+        return ", ".join(sorted(NAMES[t][lang] for t in toks))
+    en, de = [], []
+    if changed["mplus"]:
+        en.append("Mythic+ – " + names(changed["mplus"], 0))
+        de.append("Mythisch+ – " + names(changed["mplus"], 1))
+    if changed["raid"]:
+        en.append("Raid – " + names(changed["raid"], 0))
+        de.append("Schlachtzug – " + names(changed["raid"], 1))
+    if not en:  # Daten geändert, aber keine Spec (z. B. nur Formatierung)
+        return (f"- Data update: stat targets, talent builds and gear of the top 100 players ({today})",
+                f"- Datenupdate: Zielwerte, Talentbuilds und Ausrüstung der Top 100 ({today})")
+    return (f"- Data update ({today}): new stat targets, builds and gear for " + "; ".join(en),
+            f"- Datenupdate ({today}): neue Zielwerte, Builds und Ausrüstung für " + "; ".join(de))
+
+
 def main():
     tag = sys.argv[1]
     today = dt.date.today().isoformat()
@@ -85,8 +138,9 @@ def main():
         en = ["- Small improvements and fixes"]
         de = ["- Kleine Verbesserungen und Fehlerbehebungen"]
     if data:
-        en.append(f"- Data update: stat targets, talent builds and gear of the top 100 players ({today})")
-        de.append(f"- Datenupdate: Zielwerte, Talentbuilds und Ausrüstung der Top 100 ({today})")
+        line_en, line_de = data_lines(last, tag, today)
+        en.append(line_en)
+        de.append(line_de)
 
     OUT.write_text(f"# MetaCompass {tag}\n\n### English\n" + "\n".join(en)
                    + "\n\n### Deutsch\n" + "\n".join(de or en) + "\n", "utf-8")
