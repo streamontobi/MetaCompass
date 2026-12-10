@@ -6,6 +6,8 @@ Reine Datenupdates brauchen keinen Eintrag, die Zeile dazu entsteht automatisch.
 
 ## Unreleased
 
+## v1.15 (2026-12-10)
+
 ### English
 - Changelog: every update now lists exactly what changed
 
