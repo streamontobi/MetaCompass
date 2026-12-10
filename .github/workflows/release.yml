@@ -52,7 +52,7 @@ jobs:
             fi
           fi
           LAST=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
-          if [ -n "$LAST" ] && git diff --quiet "$LAST" HEAD -- . ':(exclude)Data/specs.json'; then
+          if [ -n "$LAST" ] && git diff --quiet "$LAST" HEAD -- . ':(exclude)Data/specs.json' ':(exclude)CHANGELOG.md'; then
             echo "Nichts Neues seit $LAST - kein Release."
             echo "go=false" >> "$GITHUB_OUTPUT"
           else
@@ -67,6 +67,29 @@ jobs:
             # annotiert: trägt das Erstelldatum (für "heute schon released?")
             git tag -a "$TAG" -m "Release $TAG ($TODAY)" && git push origin "$TAG"
             echo "go=true" >> "$GITHUB_OUTPUT"
+            echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Changelog dieser Version: Einträge aus CHANGELOG.md ("Unreleased") + automatische Datenzeile.
+      # CurseForge zeigt CHANGELOG-release.md als Changelog der Datei (siehe .pkgmeta).
+      - name: Changelog erstellen
+        if: github.event_name == 'push' || steps.check.outputs.go == 'true'
+        run: |
+          set -e
+          TAG="${{ steps.check.outputs.tag }}"
+          [ -n "$TAG" ] || TAG="${GITHUB_REF_NAME}"
+          python3 tools/changelog.py "$TAG"
+          # veröffentlichte Einträge in CHANGELOG.md festhalten ("Unreleased" -> Version)
+          if ! git diff --quiet -- CHANGELOG.md; then
+            git config user.name "metacompass-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add CHANGELOG.md
+            git commit -m "Changelog $TAG"
+            for i in 1 2 3; do
+              git pull --rebase -X theirs origin main && git push origin HEAD:main && break
+              git rebase --abort 2>/dev/null || true
+              sleep 10
+            done
           fi
 
       - name: Paket bauen und auf CurseForge hochladen
