@@ -62,27 +62,29 @@ jobs:
             N=$(( $(git tag -l "v$MAJOR.*" | grep -cE "^v$MAJOR\.[0-9]+$" || true) + 1 ))
             while git rev-parse -q --verify "refs/tags/v$MAJOR.$N" >/dev/null; do N=$((N+1)); done
             TAG="v$MAJOR.$N"
-            git config user.name "metacompass-bot"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            # annotiert: trägt das Erstelldatum (für "heute schon released?")
-            git tag -a "$TAG" -m "Release $TAG ($TODAY)" && git push origin "$TAG"
+            # Tag wird erst im nächsten Schritt gesetzt - NACH dem Changelog-Commit, damit der Packager
+            # genau den getaggten Stand baut (sonst wird es eine Alpha wie "v1.15-1-g8174968")
             echo "go=true" >> "$GITHUB_OUTPUT"
             echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           fi
 
-      # Changelog dieser Version: Einträge aus CHANGELOG.md ("Unreleased") + automatische Datenzeile.
+      # Changelog dieser Version (Commit-Nachrichten, "Unreleased" aus CHANGELOG.md, Datenzeile).
       # CurseForge zeigt CHANGELOG-release.md als Changelog der Datei (siehe .pkgmeta).
-      - name: Changelog erstellen
+      # Reihenfolge: Changelog committen -> pushen -> DANN den Tag auf genau diesen Commit setzen.
+      - name: Changelog erstellen und Version taggen
         if: github.event_name == 'push' || steps.check.outputs.go == 'true'
         run: |
           set -e
+          git config user.name "metacompass-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ "${{ github.event_name }}" = "push" ]; then
+            # Tag wurde von Hand gepusht: nur den Changelog erzeugen, nichts committen
+            python3 tools/changelog.py "${GITHUB_REF_NAME}"
+            exit 0
+          fi
           TAG="${{ steps.check.outputs.tag }}"
-          [ -n "$TAG" ] || TAG="${GITHUB_REF_NAME}"
           python3 tools/changelog.py "$TAG"
-          # veröffentlichte Einträge in CHANGELOG.md festhalten ("Unreleased" -> Version)
           if ! git diff --quiet -- CHANGELOG.md; then
-            git config user.name "metacompass-bot"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add CHANGELOG.md
             git commit -m "Changelog $TAG"
             for i in 1 2 3; do
@@ -91,6 +93,9 @@ jobs:
               sleep 10
             done
           fi
+          # annotiert: trägt das Erstelldatum (für "heute schon released?")
+          git tag -a "$TAG" -m "Release $TAG ($(date -u +%F))"
+          git push origin "$TAG"
 
       - name: Paket bauen und auf CurseForge hochladen
         if: github.event_name == 'push' || steps.check.outputs.go == 'true'
