@@ -6,6 +6,14 @@ Reine Datenupdates brauchen keinen Eintrag, die Zeile dazu entsteht automatisch.
 
 ## Unreleased
 
+## v1.16 (2026-12-10)
+
+### English
+
+
+### Deutsch
+
+
 ## v1.15 (2026-12-10)
 
 ### English
