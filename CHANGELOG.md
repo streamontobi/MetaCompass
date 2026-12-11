@@ -6,6 +6,14 @@ Reine Datenupdates brauchen keinen Eintrag, die Zeile dazu entsteht automatisch.
 
 ## Unreleased
 
+## v1.17 (2026-12-11)
+
+### English
+- Data update (2026-12-11): new stat targets, builds and gear for Mythic+ – all classes; Raid – all classes
+
+### Deutsch
+- Datenupdate (2026-12-11): neue Zielwerte, Builds und Ausrüstung für Mythisch+ – alle Klassen; Schlachtzug – alle Klassen
+
 ## v1.16 (2026-12-10)
 
 ### English
